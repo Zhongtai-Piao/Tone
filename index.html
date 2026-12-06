@@ -121,7 +121,7 @@ a{color:var(--accent)}
 .rtext dd{margin:2px 0 0;max-width:38em}
 .rtext .foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
 
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:#23212A;color:#fff;font-size:15.5px;z-index:20}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:#23212A;color:#fff;font-size:15.5px;z-index:20}
 .toast[hidden]{display:none}
 
 @media (max-width:860px){
@@ -557,7 +557,7 @@ function finish(){
   track('quiz_complete',{gyeol:K.name}); track('result_'+GA_NAME[res.type]);
 }
 var toastTimer=null;
-function toast(msg){ var t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.hidden=true; },3200); }
+function toast(msg,ms){ var t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.hidden=true; },ms||3200); }
 function copyShare(done){
   var text=state.share||'', note=$('sharenote'), fail='복사하지 못했습니다. 이 문구를 직접 옮겨 주세요: '+text;
   try{ navigator.clipboard.writeText(text).then(function(){ note.textContent=done; },function(){ note.textContent=fail; }); }
@@ -571,7 +571,7 @@ $('sh-mail').addEventListener('click',function(){ copyShare('메일 쓰기 화�
 $('sh-threads').addEventListener('click',function(){ $('sharenote').textContent='스레드의 글쓰기 화면을 새 창으로 엽니다.'; });
 $('sh-insta').addEventListener('click',function(){ copyShare('공유할 문구를 복사했습니다. 인스타그램이 열리면 붙여 넣어 주세요.'); });
 $('sh-fb').addEventListener('click',function(){ copyShare(PAGE_URL?'페이스북의 공유 창을 새 창으로 엽니다. 문구는 복사해 두었으니 붙여 넣어 주세요.':'공유할 문구를 복사했습니다. 페이스북이 열리면 붙여 넣어 주세요.'); });
-$('note').addEventListener('click',function(){ toast('톤앤결 노트는 준비 중입니다.'); });
+$('note').addEventListener('click',function(){ toast('톤앤결 노트는 지금 만드는 중입니다. 궁금한 방향이나 바라는 점을, 간단한 소감이나 댓글로 남겨 주시면 반영하겠습니다.',6000); });
 $('again').addEventListener('click',function(){ state.ans={}; setView('intro'); });
 
 /* ---------- 해시태그: 작은 창 ---------- */
