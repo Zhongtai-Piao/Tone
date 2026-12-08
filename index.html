@@ -204,9 +204,9 @@ a{color:var(--accent)}
       <section>
         <h2>다음 걸음</h2>
         <p>결은 출발점입니다. 당신이 가장 잘하는 일과 이루고 싶은 것을 더하면 당신만의 브랜드가 됩니다.</p>
-        <p>톤앤결 노트를 채워 보세요. 당신의 결에 꼭 맞는 이야기를 더 깊이 들려 드립니다.</p>
+        <p>2단계를 통해, 당신의 결에 꼭 맞는 이야기를 더 깊이 들려 드립니다.</p>
         <div class="foot">
-          <button type="button" class="next" id="note">톤앤결 노트 쓰기</button>
+          <button type="button" class="next" id="note">2단계 시작하기</button>
           <button type="button" class="ghost" id="again">처음부터 다시 하기</button>
         </div>
       </section>
@@ -573,7 +573,7 @@ $('sh-mail').addEventListener('click',function(){ copyShare('메일 쓰기 화�
 $('sh-threads').addEventListener('click',function(){ $('sharenote').textContent='스레드의 글쓰기 화면을 새 창으로 엽니다.'; });
 $('sh-insta').addEventListener('click',function(){ copyShare('공유할 문구를 복사했습니다. 인스타그램이 열리면 붙여 넣어 주세요.'); });
 $('sh-fb').addEventListener('click',function(){ copyShare(PAGE_URL?'페이스북의 공유 창을 새 창으로 엽니다. 문구는 복사해 두었으니 붙여 넣어 주세요.':'공유할 문구를 복사했습니다. 페이스북이 열리면 붙여 넣어 주세요.'); });
-$('note').addEventListener('click',function(){ toast('톤앤결 노트는 지금 만드는 중입니다. 궁금한 방향이나 바라는 점을, 간단한 소감이나 댓글로 남겨 주시면 반영하겠습니다.',6000); });
+$('note').addEventListener('click',function(){ toast('2단계는 지금 만드는 중입니다. 궁금한 방향이나 바라는 점을, 간단한 소감이나 댓글로 남겨 주시면 반영하겠습니다.',6000); });
 $('again').addEventListener('click',function(){ state.ans={}; setView('intro'); });
 
 /* ---------- 해시태그: 작은 창 ---------- */
