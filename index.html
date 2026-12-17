@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>톤앤결 - 퍼스널 브랜드 만들기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<!--
+  톤앤결 통합본: 1단계 → 1단계 결과 → 2단계 입구 문항 → 2단계 1~7번 문항 → 쉼터 → 2단계 8~13번 문항 → 2단계 답변서
+  내용은 data 폴더의 .json 파일에서 불러온다. 화면 파일에는 화면의 틀과 움직임만 둔다.
+  .json 파일을 읽으려면 웹 서버로 열어야 한다(「서버 켜기.bat」 또는 깃허브 페이지).
+  2단계와 쉼터는 각자의 스타일이 서로 섞이지 않도록 따로 감싼 칸(shadow DOM)에 그린다.
+-->
+<style>
+
+:root{
+  /* 흰 바탕에 자주 한 색. 설문은 한 화면에 한 문항, 좁은 화면에서는 보기가 두 줄씩 접힌다. */
+  --bg:#FFFFFF; --ink:#23212A; --sub:#5A5662; --line:#DCD8DE; --accent:#8A5A6E; --accent-soft:#F6F0F3; --mute:#E9E5EB;
+  --display:'Gowun Batang','Noto Serif KR','Batang',serif;
+  --body:'Gowun Dodum','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+img{max-width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #B79AA7;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.view{min-height:100%;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.stage{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,34px) clamp(16px,4vw,48px) 20px;display:flex;flex-direction:column;gap:clamp(14px,2.2vw,24px)}
+
+/* 단추 */
+.next{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--accent);color:#fff;font-size:17px;cursor:pointer;text-align:center}
+.next .step{font-size:14.5px}
+.next:disabled{background:var(--mute);color:#7A7480;cursor:not-allowed}
+.ghost{min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:22px;background:#fff;color:var(--sub);cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 첫 화면 */
+#v-intro .stage{align-items:center;justify-content:center;gap:28px;text-align:center}
+#v-intro img{width:min(640px,100%);height:auto}
+.ganote{margin:0;max-width:34em;font-size:13.5px;line-height:1.5;color:var(--sub)}
+
+/* 문항 화면 */
+.qtitle{margin:0;font-family:var(--body);font-weight:400;font-size:clamp(20px,2.3vw,27px);line-height:1.35;text-wrap:balance}
+.qtitle small{font-size:.72em;color:var(--sub)}
+.grid{display:grid;gap:clamp(8px,1.4vw,18px);width:100%;margin:0 auto}
+.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opt{appearance:none;display:flex;flex-direction:column;gap:8px;padding:6px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;text-align:left;position:relative;min-width:0}
+.opt:hover{border-color:var(--line)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt img{display:block;width:100%;height:auto;object-fit:cover;border-radius:8px;background:#EFEDF0}
+.opt.card img{border:1px solid var(--line)}
+.opt .cap{display:block;font-size:clamp(14.5px,1.35vw,16.5px);line-height:1.4;padding:0 2px 2px}
+.opt .cap strong{font-family:var(--display);font-size:1.12em}
+.opt .en{display:block;font-size:12.5px;line-height:1.35;color:var(--sub);margin-top:2px}
+.opt[aria-pressed="true"]::after{content:"";position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 0 2px #fff}
+
+.qfoot{position:sticky;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line)}
+.qfoot div{max-width:1180px;margin:0 auto;padding:10px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.qhint{margin:0;flex:1;min-width:0;text-align:right;font-size:15px;color:var(--sub)}
+
+/* 넷째 문항 */
+.people{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);max-width:1080px;width:100%;margin:0 auto;padding-top:18px}
+.person{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border:1px solid var(--line);border-radius:10px;min-width:0;text-align:center}
+.pbtn{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;min-width:0}
+.pphoto{position:relative;width:100%;max-width:200px;aspect-ratio:6/7;border-radius:18px;overflow:hidden;background:#F1EDEF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6B6470;font-size:13.5px;border:3px solid transparent}
+.pphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.pbtn[aria-pressed="true"] .pphoto{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pname{font-family:var(--display);font-size:clamp(16px,1.7vw,21px);line-height:1.3}
+.pyear{font-size:14.5px;color:var(--sub)}
+.ptag{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:2px 10px;border-radius:18px;background:var(--accent-soft);font-size:13.5px;line-height:1.3;text-decoration:none}
+.ptag:hover{text-decoration:underline}
+.pfirst{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:12px;background:var(--accent);color:#fff;font-size:13.5px}
+.people>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.dim .pphoto{opacity:.45}
+.pnote{margin:0 auto;max-width:1080px;width:100%;font-size:14px;color:var(--sub)}
+.ask{max-width:1080px;width:100%;margin:0 auto;padding:14px 18px;border-radius:12px;background:var(--accent-soft);border:1px solid #E4D6DD}
+.ask p{margin:0}
+.ask .askh{margin-top:4px;color:var(--accent);font-size:15.5px}
+
+/* 여섯째 문항 */
+.rows{display:flex;flex-direction:column;gap:12px;max-width:820px;width:100%;margin:0 auto}
+.row{appearance:none;display:flex;align-items:center;gap:20px;min-height:68px;padding:8px 24px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.row:hover{border-color:#B79AA7}
+.row[aria-pressed="true"]{border-color:var(--accent);border-width:2px;background:var(--accent-soft)}
+.row svg{flex:none;width:38px;height:38px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 60%}
+.row span{font-size:clamp(17px,1.9vw,22px);line-height:1.35}
+.row .chk{stroke-dasharray:8;stroke-dashoffset:8}
+.row[aria-pressed="true"] .chk{animation:draw .35s ease-out forwards}
+.row[aria-pressed="true"] .chk.c2{animation-delay:.25s}
+.row[aria-pressed="true"] .chk.c3{animation-delay:.5s}
+.row[aria-pressed="true"] .walk{animation:walk .5s ease-in-out 4}
+.row[aria-pressed="true"] .breathe{animation:breathe 2.6s ease-in-out infinite}
+.row[aria-pressed="true"] .bolt{animation:bolt .45s ease-out 2}
+.row[aria-pressed="true"] .sway{animation:sway .6s ease-in-out infinite alternate}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes walk{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(-3px) rotate(-12deg)}70%{transform:translateX(4px) rotate(8deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes bolt{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.4) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sway{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+@media (prefers-reduced-motion:reduce){.row[aria-pressed="true"] .chk{stroke-dashoffset:0}}
+
+/* 결과 화면 */
+.result{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:start;max-width:1040px}
+.rcard{border-radius:18px;overflow:hidden;text-align:center;padding-bottom:24px;position:sticky;top:20px}
+.rcard .eyebrow{margin:0;padding:14px 0 0;font-size:13.5px;letter-spacing:.06em;color:var(--sub)}
+.rcard img{display:block;width:100%;height:auto}
+.rcard h1{margin:2px 0 6px;font-family:var(--display);font-size:clamp(36px,5vw,46px);line-height:1.2}
+.rcard .rline{margin:0 16px;font-size:18px;color:#3F3B46;text-wrap:balance}
+.rcard .ghost{margin-top:16px}
+.sharebox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:300px;margin:12px auto 0;padding:0 14px;box-sizing:content-box}
+.sharebox[hidden]{display:none}
+.chan{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1.5px solid var(--accent);border-radius:22px;background:#fff;color:var(--accent);font-size:15.5px;text-decoration:none;cursor:pointer}
+.chan:hover{background:var(--accent);color:#fff}
+.sharenote{flex-basis:100%;margin:4px 0 0;min-height:1.4em;font-size:14.5px;color:#3F3B46}
+.rtext h2{margin:0 0 10px;font-family:var(--display);font-size:21px;line-height:1.3}
+.rtext section{padding:20px 0;border-top:1px solid var(--line)}
+.rtext .rintro{margin:4px 0 16px}
+.rtext .rdesc{margin:4px 0 20px;max-width:36em;font-size:18.5px;line-height:1.7}
+.rtext p{margin:0 0 10px;max-width:38em}
+.rtext dl{margin:0}
+.rtext dt{margin-top:12px;font-size:14.5px;color:var(--accent)}
+.rtext dd{margin:2px 0 0;max-width:38em}
+.rtext .foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:#23212A;color:#fff;font-size:15.5px;z-index:20}
+.toast[hidden]{display:none}
+
+@media (max-width:860px){
+  .result{grid-template-columns:minmax(0,1fr);max-width:560px}
+  .rcard{position:static}
+}
+@media (max-width:720px){
+  .grid.c3,.grid.c5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .people{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .qhint{order:3;flex-basis:100%;text-align:left}
+  .row{gap:14px;padding:8px 16px}
+}
+@media (max-width:330px){
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:460px){
+  .person{padding:10px 4px 10px}
+  .ptag{font-size:12.5px;padding:2px 6px}
+  .next{padding:0 16px;font-size:16px}
+  .next .step{font-size:13.5px}
+}
+
+#stage2[hidden],#shelter[hidden],#stage1[hidden]{display:none}
+.loadfail{max-width:560px;margin:80px auto;padding:0 20px;font-family:var(--body);line-height:1.7}
+</style>
+</head>
+<body>
+<div id="stage1">
+
+
+<section id="v-intro" class="view">
+  <div class="stage">
+    <img src="img/logo.png" width="1760" height="960" alt="톤앤결, 퍼스널 브랜드 만들기">
+    <button type="button" class="next" id="start">시작하기</button>
+    <p class="ganote" id="ganote" hidden>이 페이지는 방문 통계를 내기 위해 구글 애널리틱스를 사용합니다. <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener">구글이 정보를 수집하고 처리하는 방식 보기</a></p>
+  </div>
+</section>
+
+<section id="v-q" class="view" hidden>
+  <div class="stage">
+    <h1 class="qtitle" id="qtitle" tabindex="-1"></h1>
+    <div id="qbody"></div>
+  </div>
+  <div class="qfoot"><div>
+    <button type="button" class="ghost" id="prev">이전</button>
+    <p class="qhint" id="qhint" role="status"></p>
+    <button type="button" class="next" id="next" disabled><span class="step" id="nstep"></span><span aria-hidden="true">→</span><span id="nlabel"></span></button>
+  </div></div>
+</section>
+
+<section id="v-result" class="view" hidden>
+  <div class="stage result">
+    <div class="rcard" id="rcard">
+      <p class="eyebrow">톤앤결 · 당신의 결</p>
+      <img id="rimg" width="800" height="800" alt="">
+      <h1 id="rname" tabindex="-1"></h1>
+      <p class="rline" id="rline"></p>
+      <button type="button" class="ghost" id="share" aria-expanded="false" aria-controls="sharebox">내 결 공유하기</button>
+      <div class="sharebox" id="sharebox" hidden>
+        <button type="button" class="chan" id="sh-kakao">카카오톡</button>
+        <a class="chan" id="sh-mail" href="mailto:">이메일</a>
+        <a class="chan" id="sh-threads" href="https://www.threads.com/intent/post" target="_blank" rel="noopener">스레드</a>
+        <a class="chan" id="sh-insta" href="https://www.instagram.com/" target="_blank" rel="noopener">인스타그램</a>
+        <a class="chan" id="sh-fb" href="https://www.facebook.com/" target="_blank" rel="noopener">페이스북</a>
+        <p class="sharenote" id="sharenote" role="status"></p>
+      </div>
+    </div>
+    <div class="rtext">
+      <p class="rintro" id="rintro">한 사람의 행동과 생각 속에는 항상 여러 개의 결이 공존하고 있습니다. 그럼에도 우리는 우리 자신을 특정 성향에 묶어 두고 단순화하려는 경향이 강합니다. 이제 선입관을 버리고 나 자신을 돌아보길 바랍니다. 당신의 대표 결은 그 여러 결 가운데, 당신의 선택에서 가장 뚜렷하게 드러난 결입니다.</p>
+      <p class="rdesc" id="rdesc"></p>
+      <section>
+        <h2>당신의 숨겨진 성향</h2>
+        <p id="rread"></p>
+        <p id="rq6"></p>
+      </section>
+      <section>
+        <h2>이 결이 갈 수 있는 길</h2>
+        <dl>
+          <dt>분위기</dt><dd id="rmood"></dd>
+          <dt>목소리</dt><dd id="rvoice"></dd>
+          <dt>곁에 모일 사람</dt><dd id="rcrowd"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>다음 걸음</h2>
+        <p>결은 출발점입니다. 당신이 가장 잘하는 일과 이루고 싶은 것을 더하면 당신만의 브랜드가 됩니다.</p>
+        <p>2단계를 통해, 당신의 결에 꼭 맞는 이야기를 더 깊이 들려 드립니다.</p>
+        <div class="foot">
+          <button type="button" class="next" id="note">2단계 시작하기</button>
+          <button type="button" class="ghost" id="again">처음부터 다시 하기</button>
+          <button type="button" class="ghost" id="saveLater1">여기까지 저장하고 다음에 계속하기</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+
+</div>
+<div id="stage2" hidden></div>
+<div id="shelter" hidden></div>
+<!-- 안내 문구 칸: 1·2단계가 함께 쓰므로 1단계 덩어리 밖에 둔다 -->
+<div class="toast" id="toast" role="status" hidden></div>
+
+<template id="tpl-s2"><style>
+  :host {
+    --bg: #FFFFFF;
+    --ink: #22202A;
+    --sub: #5A5766;
+    --line: #E0DCE8;
+    --accent: #6B5799;
+    --accent-soft: #F3EFF9;
+    --display: 'Gowun Batang', 'Noto Serif KR', 'Batang', serif;
+    --body: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  :host {
+    display: block;
+    margin: 0;
+    font-size: 16px;
+    line-height: normal;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* 공통 뷰 레이아웃 (1단계 index.html PC 규격 max-width: 1180px 준용) */
+  .view {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .view[hidden] {
+    display: none;
+  }
+  .stage {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 48px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= 입구 문항 (PC: max-width 980px) ================= */
+  .entry-head {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto 28px;
+  }
+  .entry-kicker {
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    color: var(--accent);
+  }
+  .entry-lead {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.5;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .gyeol-pc-grid {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto 36px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 0.85fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .gyeol-card {
+    border-radius: 18px;
+    padding: 22px 20px 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .gyeol-card.namu { background: #ECF1E6; }
+  .gyeol-card.mul { background: #DCF2F6; }
+  .gyeol-card.bidan { background: #F2F1F6; }
+  .gyeol-card.baram { background: #F7ECE2; }
+  .gyeol-card.kkum { background: #F7F1F4; }
+
+  .badge-rep {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .gyeol-img {
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    margin: 8px 0 16px;
+    mix-blend-mode: multiply;
+  }
+  .gyeol-card.rank2 .gyeol-img {
+    height: 170px;
+    margin-top: 28px;
+  }
+
+  .gyeol-name {
+    font-family: var(--display);
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .gyeol-pct {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 10px;
+    line-height: 1.15;
+  }
+  .gyeol-desc {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--sub);
+    word-break: keep-all;
+  }
+
+  .gyeol-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gyeol-stack .gyeol-card {
+    flex: 1;
+    padding: 16px 18px;
+    justify-content: center;
+  }
+  .gyeol-stack .gyeol-top-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .gyeol-stack .gyeol-name {
+    font-size: 16.5px;
+    margin: 0;
+  }
+  .gyeol-stack .gyeol-pct {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .entry-actions {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .btn-primary {
+    min-height: 50px;
+    padding: 0 30px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 16.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-ghost {
+    min-height: 50px;
+    padding: 0 24px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--sub);
+    font-size: 15.5px;
+    cursor: pointer;
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ================= 1~4번, 7번 문항 (중앙 정렬 1단 구조: max-width 720px) ================= */
+  .q-col-text {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* 5번, 6번 문항 (이미지·도형 그리드: max-width 900px) */
+  .q-col-photo {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .scene-photo {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 18px;
+    display: block;
+    margin-bottom: 22px;
+    background: #EFEFF4;
+  }
+
+  .scene-desc {
+    margin: 0 0 6px;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.62;
+    color: var(--sub);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+
+  .q-main {
+    margin: 0 0 24px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.46;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+
+  /* 텍스트 보기 리스트 */
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-item {
+    width: 100%;
+    min-height: 58px;
+    text-align: left;
+    padding: 13px 20px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.46;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    word-break: keep-all;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .opt-item:hover {
+    border-color: #B4A7CF;
+  }
+
+  .opt-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .opt-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .check-dot {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+  }
+
+  .opt-item.selected .check-dot {
+    visibility: visible;
+  }
+
+  .check-dot svg {
+    width: 14px;
+    height: 14px;
+    stroke: #FFFFFF;
+    stroke-width: 2.6;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 넷째 문항 건배사 보기 */
+  .toast-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .toast-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .toast-sub {
+    font-size: 14.5px;
+    color: var(--sub);
+    line-height: 1.45;
+  }
+
+  .toast-sub b {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* 다섯째 문항 3열 x 2행 이미지 그리드 */
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .img-opt {
+    position: relative;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #EAE7F0;
+    cursor: pointer;
+    aspect-ratio: 4 / 3;
+    display: block;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .img-opt img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-opt.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .img-opt .check-dot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    box-shadow: 0 0 0 2px #FFFFFF;
+  }
+
+  .img-opt.selected .check-dot {
+    visibility: visible;
+  }
+
+  /* 여섯째 문항 사이코 지오메트릭스 5열 1행 도형 그리드 */
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+
+  .shape-opt {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    padding: 20px;
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    background: #FFFFFF;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .shape-opt:hover {
+    border-color: #B4A7CF;
+  }
+
+  .shape-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .shape-opt img {
+    width: 68%;
+    height: 68%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .shape-opt .check-dot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+
+  .shape-opt.selected .check-dot {
+    visibility: visible;
+  }
+
+  /* 하단 고정 바 (1단계 index.html .qfoot 규격) */
+  .qfoot {
+    position: sticky;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--line);
+  }
+  .qfoot-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-next {
+    min-height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 16.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-next .step {
+    font-size: 14.5px;
+    opacity: 0.92;
+  }
+  .btn-prev {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--sub);
+    font-size: 15.5px;
+    cursor: pointer;
+  }
+  .btn-prev:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ================= 모바일 (설문 11절 모바일 규격, 400px 기준) ================= */
+  @media (max-width: 768px) {
+    .stage { padding: 24px 20px 24px; }
+
+    /* 입구 문항: 상단 2열(나뭇결·물결) + 하단 3열(비단결·바람결·꿈결) */
+    .entry-head { margin-bottom: 20px; }
+    .entry-kicker { margin-bottom: 12px; font-size: 13.5px; }
+    .entry-lead { font-size: 17px; line-height: 1.55; word-break: keep-all; }
+    .entry-lead span { display: block; }
+    .gyeol-pc-grid { grid-template-columns: 1.24fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .gyeol-card { border-radius: 14px; padding: 14px 12px 16px; }
+    .badge-rep { top: 10px; right: 10px; font-size: 12px; padding: 4px 10px; }
+    .gyeol-img, .gyeol-card.rank2 .gyeol-img { height: 128px; margin: 6px 0 10px; }
+    .gyeol-name { font-size: 17px; margin: 0 0 2px; }
+    .gyeol-pct { font-size: 22px; margin: 0 0 8px; }
+    .gyeol-desc { font-size: 13px; line-height: 1.45; }
+    .gyeol-stack { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 0.56fr; gap: 10px; }
+    .gyeol-stack .gyeol-card { padding: 14px 12px 16px; justify-content: flex-start; }
+    .gyeol-stack .gyeol-top-row { flex-direction: column; align-items: flex-start; gap: 0; margin: 0; }
+    .gyeol-stack .gyeol-name { font-size: 14.5px; margin: 0 0 2px; }
+    .gyeol-stack .gyeol-pct { font-size: 17.5px; }
+    .entry-actions { flex-direction: column; gap: 10px; }
+    .btn-primary { width: 100%; min-height: 48px; font-size: 15.5px; }
+    .btn-ghost { width: 100%; min-height: 46px; font-size: 14.5px; }
+
+    /* 1~4번, 7번 문항: 장면 사진 16:10, 장면 설명 15px / 핵심 질문 18.5px, 보기 14.5px */
+    .scene-photo { aspect-ratio: 16 / 10; max-height: none; border-radius: 16px; margin-bottom: 18px; }
+    .scene-desc { font-size: 15px; line-height: 1.6; }
+    .q-main { font-size: 18.5px; line-height: 1.48; }
+    .opt-list { gap: 9px; }
+    .opt-item { padding: 12px 15px; font-size: 14.5px; line-height: 1.48; gap: 12px; }
+    .check-dot { flex-basis: 22px; width: 22px; height: 22px; }
+    .check-dot svg { width: 13px; height: 13px; }
+    .toast-title { font-size: 16.5px; }
+    .toast-sub { font-size: 13.5px; }
+    .toast-sub b { font-size: 14.5px; }
+
+    /* 5번 문항: 2열 × 3행 */
+    .img-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .img-opt.selected { box-shadow: 0 0 0 2px var(--accent-soft); }
+    .img-opt .check-dot { top: 8px; right: 8px; }
+
+    /* 6번 문항: 상단 3개 + 하단 2개 중앙 정렬 */
+    .shape-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .shape-opt { flex: 0 0 calc((100% - 24px) / 3); padding: 16px; border-radius: 16px; }
+    .shape-opt img { width: 72%; height: 72%; }
+    .shape-opt .check-dot { top: 8px; right: 8px; }
+
+    /* 하단 단추: 이전 14.5px / 13개 설문 중 n번째 13.5px → 다음 설문으로 15.5px */
+    .qfoot-inner { padding: 14px 20px 16px; gap: 10px; }
+    .btn-prev { min-height: 44px; padding: 0 18px; font-size: 14.5px; white-space: nowrap; }
+    .btn-next { flex: 1; min-height: 46px; padding: 0 14px; font-size: 15.5px; gap: 6px; white-space: nowrap; }
+    .btn-next .step { font-size: 13.5px; }
+  }
+
+  /* 통합본: 좁은 휴대폰(380px 이하)에서는 다음 단추의 글을 두 줄로 놓아 넘치지 않게 함 */
+  @media (max-width: 380px) {
+    .btn-next { white-space: normal; flex-wrap: wrap; row-gap: 0; padding: 6px 14px; line-height: 1.3; }
+    .btn-next .step { flex-basis: 100%; text-align: center; }
+  }
+  /* 통합본: 고르기 전에는 다음 단추를 누를 수 없음 */
+  .btn-next:disabled { opacity: 0.45; cursor: default; }
+
+  /* 쉼터 뒤 8~11번 (그림·사진 카드 2×2) — 후반부 미리보기와 같게 */
+  .q-col-grid { width:100%; max-width:600px; margin:0 auto; }
+  .card-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .card-opt { position:relative; border:2px solid var(--line); border-radius:16px; background:#fff;
+    padding:14px 12px 16px; display:flex; flex-direction:column; align-items:center; gap:10px;
+    cursor:pointer; font-family:var(--body); color:var(--ink); transition:border-color .15s, background .15s; }
+  .card-opt:hover { border-color:#CFC6E2; }
+  .card-opt.selected { border-color:var(--accent); background:var(--accent-soft); }
+  .card-opt .check-dot { position:absolute; top:10px; right:10px; box-shadow:0 0 0 2px #fff; }
+  .card-opt.selected .check-dot { visibility:visible; }
+  .card-img { width:78%; aspect-ratio:1/1; object-fit:contain; display:block; }
+  .card-img.round { width:86%; border-radius:50%; object-fit:cover; }
+  .card-cap { font-size:16px; line-height:1.4; text-align:center; word-break:keep-all; }
+  .card-opt.photo { padding:16px 12px; }
+  /* 9번 마스코트 카드: 바탕에 마스코트의 두 색을 연하게 */
+  #view-q9 .card-opt { background:#EEF3EA; border-color:#D5E0CF; }
+  #view-q9 .card-opt:nth-child(2), #view-q9 .card-opt:nth-child(3) { background:#FBF0E2; border-color:#EFD9BD; }
+  #view-q9 .card-opt.selected { background:var(--accent-soft); border-color:var(--accent); }
+  /* 11번 사진: 채도를 낮춤 */
+  #view-q11 .card-img { filter:saturate(0.55); }
+  /* 12번 식탁 그림 (제미나이 안) */
+  .seat-scene { border:1px solid #ECE6DC; border-radius:12px; background:#FBF9F6; overflow:hidden; }
+  .seat-svg { display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; }
+  /* 선택 가능한 빈 의자 인터랙션 */
+  .seat-target {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .seat-target .seat-lift {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .seat-target .chair-seat,
+  .seat-target .chair-back,
+  .seat-target .tag-bg,
+  .seat-target .tag-text {
+    transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
+  }
+
+  .seat-target .select-ring,
+  .seat-target .check-badge {
+    opacity: 0;
+    transform: scale(0.86);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 호버 및 키보드 포커스 상태 */
+  .seat-target:hover .seat-lift,
+  .seat-target:focus-visible .seat-lift {
+    transform: translateY(-5px);
+    filter: drop-shadow(0 6px 8px rgba(107, 87, 153, 0.16));
+  }
+
+  .seat-target:hover .chair-seat,
+  .seat-target:focus-visible .chair-seat,
+  .seat-target:hover .chair-back,
+  .seat-target:focus-visible .chair-back {
+    stroke: #6B5799;
+    stroke-width: 1.8;
+  }
+
+  .seat-target:hover .chair-seat,
+  .seat-target:focus-visible .chair-seat {
+    fill: #F2EFF8;
+  }
+
+  .seat-target:hover .tag-bg,
+  .seat-target:focus-visible .tag-bg {
+    fill: #F2EFF8;
+    stroke: #6B5799;
+    stroke-width: 1.5;
+  }
+
+  .seat-target:focus-visible .select-ring {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  /* 선택 확정 상태 */
+  .seat-target.is-selected .seat-lift {
+    transform: translateY(-5px);
+    filter: drop-shadow(0 6px 10px rgba(107, 87, 153, 0.24));
+  }
+
+  .seat-target.is-selected .chair-seat {
+    fill: #6B5799;
+    stroke: #56447F;
+    stroke-width: 1.8;
+  }
+
+  .seat-target.is-selected .chair-back {
+    fill: #8470B3;
+    stroke: #56447F;
+    stroke-width: 1.8;
+  }
+
+  .seat-target.is-selected .tag-bg {
+    fill: #6B5799;
+    stroke: #6B5799;
+    stroke-width: 1.5;
+  }
+
+  .seat-target.is-selected .tag-text {
+    fill: #FFFFFF;
+  }
+
+  .seat-target.is-selected .select-ring {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .seat-target.is-selected .check-badge {
+    opacity: 1;
+    transform: scale(1);
+  }
+  /* 13번 아이콘은 흰 바탕 그림이라, 고른 칸의 연보라 바탕에 섞이게 함 */
+  #view-q13 .card-img { mix-blend-mode:multiply; }
+  /* 13번 아래 2단계 마침 안내 */
+  .end-note { margin:22px 0 0; padding:14px 16px; border-radius:12px; background:var(--accent-soft); color:var(--ink); font-size:14.5px; line-height:1.65; word-break:keep-all; }
+  @media (max-width: 768px) {
+    .card-grid { gap:12px; }
+    .card-opt { padding:12px 10px 14px; border-radius:14px; }
+    .card-cap { font-size:14.5px; }
+    .card-opt .check-dot { top:8px; right:8px; }
+  }
+
+  /* ===== 2단계 답변서 (설문 파일 15절) ===== */
+  .sheet-wrap{max-width:820px;margin:0 auto;padding:24px 20px 72px;font-family:var(--body);color:var(--ink);line-height:1.7}
+  .sheet-head{background:var(--accent);color:#fff;border-radius:14px;padding:18px 24px;margin-bottom:22px}
+  .sheet-title{font-family:var(--display);font-size:20px;font-weight:700;margin:0;text-wrap:balance}
+  .sheet-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 24px;margin-bottom:22px}
+  .sheet-intro{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center}
+  .sheet-main-g{background:var(--accent-soft);border:1px solid #D9CFE8;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .sheet-main-g-top{display:flex;justify-content:space-between;align-items:baseline}
+  .sheet-main-g-name{font-family:var(--display);font-size:22px;font-weight:700;color:#53417B}
+  .sheet-main-g-pct{font-size:18px;color:#53417B}
+  .sheet-main-g-line{margin:4px 0 0;font-size:14px}
+  .sheet-og-title{font-size:13px;color:var(--sub);margin-bottom:6px}
+  .sheet-og-row{display:grid;grid-template-columns:56px 1fr 40px;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
+  .sheet-og-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+  .sheet-og-bar i{display:block;height:100%;background:#B7A9D6}
+  .sheet-og-pct{text-align:right;color:var(--sub)}
+  .sheet-symbols{display:flex;justify-content:center;align-items:flex-end;gap:28px}
+  .sheet-sym{margin:0;text-align:center}
+  .sheet-mascot img{width:170px;height:170px;object-fit:contain}
+  .sheet-hero-icons{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .sheet-hero-icons img{width:76px;height:76px;object-fit:contain}
+  .sheet-sym figcaption{font-size:13px;color:var(--sub);margin-top:4px;white-space:nowrap}
+  .sheet-sec-title{font-family:var(--display);font-size:21px;font-weight:700;margin:0 0 8px;color:#53417B}
+  .sheet-sec-desc{margin:0 0 18px;padding:12px 14px;background:var(--accent-soft);border-radius:10px;font-size:14.5px;color:#3D3552}
+  .sheet-ans{padding:16px 0;border-top:1px dashed var(--line)}
+  .sheet-sec-desc+.sheet-ans{border-top:none;padding-top:4px}
+  .sheet-intro+.sheet-ans{margin-top:22px}
+  .sheet-ans-body{margin:0;font-size:16px}
+  .sheet-ans-cite{margin:6px 0 0;font-size:12.5px;color:#8A8496}
+  .sheet-next p{margin:0 0 8px;font-size:15.5px}
+  .sheet-next p:last-child{margin-bottom:0}
+  .sheet-end{text-align:center;margin-top:8px}
+  .sheet-btn{font:inherit;font-family:var(--body);font-size:15px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:12px;padding:12px 18px;margin:6px;cursor:pointer}
+  .sheet-btn.ghost{background:#fff;color:#53417B}
+  .sheet-fork{display:flex;justify-content:center;flex-wrap:wrap}
+  @media (max-width:640px){
+    .sheet-intro{grid-template-columns:1fr}
+    .sheet-mascot img{width:140px;height:140px}
+    .sheet-hero-icons img{width:64px;height:64px}
+    .sheet-symbols{gap:16px}
+    .sheet-sym figcaption{font-size:12px}
+    .sheet-card{padding:22px 18px}
+    .sheet-ans-body{font-size:15.5px}
+    .sheet-fork .sheet-btn{flex:1 1 100%}
+  }
+</style><div id="s2root"></div></template>
+<template id="tpl-sh"><style>
+    :host {
+      --bg: #F2EBDD;
+      --accent: #6B5799;
+      --accent-dark: #53417B;
+      --accent-soft: #F3EFF9;
+      --accent-border: #D9CFE8;
+      --text: #222222;
+      --muted: #666666;
+      --line: #E6E2EC;
+      --card-bg: #FFFFFF;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    :host {
+      display: block;
+      font-size: 16px;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Gowun Dodum', sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 메인 컨테이너 */
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* 최상단: 쉼터 네비게이터 */
+    .rest-nav {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rest-nav-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: 19px;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    .rest-nav-sub {
+      font-size: 13.5px;
+      opacity: 0.92;
+    }
+    .progress-pill {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    /* 섹션 카드 공통 */
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      margin-bottom: 24px;
+    }
+    .section-heading {
+      font-family: 'Gowun Batang', serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 18px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    /* 1단: 보석·꽃 + 나의 결 */
+    .identity-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .emblem-stage {
+      position: relative;
+      width: 360px;
+      height: 280px;
+      margin: 0 auto;
+    }
+
+    .circle-frame {
+      position: absolute;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(107, 87, 153, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0;
+      color: #FFFFFF;
+    }
+    .circle-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .circle-fallback {
+      position: relative;
+      z-index: 2;
+      padding: 10px;
+      font-family: 'Gowun Batang', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .gem-circle {
+      width: 230px;
+      height: 230px;
+      top: 0;
+      left: 0;
+      z-index: 2;
+    }
+    .flower-circle {
+      width: 160px;
+      height: 160px;
+      bottom: 0;
+      right: 0;
+      z-index: 3;
+    }
+
+    /* 보석·꽃 글: 그림 밖, 각 원 아래에 배치 */
+    .emblem-captions {
+      width: 360px;
+      margin: 12px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .emblem-cap .circle-tag {
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .emblem-cap .circle-name {
+      font-family: 'Gowun Batang', serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .emblem-cap .circle-desc {
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 4px;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+    .emblem-cap.flower-cap {
+      text-align: right;
+    }
+
+    .gyeol-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .main-gyeol {
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .main-gyeol-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .main-gyeol-name {
+      font-family: 'Gowun Batang', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .main-gyeol-pct {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .main-gyeol-desc {
+      font-size: 13px;
+      color: var(--text);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    .other-gyeol {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .other-gyeol-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .dist-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+    .dist-row:last-child { margin-bottom: 0; }
+    .dist-track {
+      height: 8px;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dist-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    .dist-pct {
+      text-align: right;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* 2단: 히어로 아이콘과 나의 마스코트 (13절 확정 구조) */
+    .hero-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 56px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+    }
+    .hero-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+    }
+    .hero-label {
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    .hero-theme {
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .power-flow {
+      display: grid;
+      grid-template-columns: 1fr 84px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .cog-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .cog-img-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .cog-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .cog-fallback {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 12px;
+    }
+
+    .mascot-bridge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mascot-bridge img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      background: var(--accent-soft);
+      border-radius: 12px;
+    }
+
+    .answer-box {
+      background: #FFFFFF;
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .as-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    /* 3단: 웃긴 아이콘 + 랜덤 유머 + 당신의 유머코드 */
+    .humor-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .funny-icon-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+    .funny-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .funny-fallback {
+      padding: 16px;
+      color: var(--accent);
+      font-size: 13px;
+    }
+    .funny-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .funny-title {
+      display: block;
+      font-weight: 400;
+      margin-bottom: 2px;
+    }
+
+    .humor-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .humor-item {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-break: keep-all;
+      display: flex;
+      gap: 4px;
+    }
+    .humor-num {
+      color: var(--muted);
+      flex: none;
+    }
+    .humor-q {
+      color: var(--text);
+      margin-right: 6px;
+    }
+    .humor-a {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .humor-code-bar {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .humor-code-tag {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    /* 유머 더보기 버튼 (최대 3회 확장) */
+    .more-humor-wrap {
+      text-align: center;
+      margin-top: 18px;
+    }
+    .btn-more-humor {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 14.5px;
+      color: var(--accent);
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-more-humor:hover:not(:disabled) {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-more-humor:disabled {
+      border-color: var(--line);
+      color: var(--muted);
+      background: #F7F7F9;
+      cursor: default;
+    }
+
+    /* 저장하고 다음에 계속하기 (로그인 전에는 안내만 띄움) */
+    .save-later-wrap {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .btn-save-later {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 14.5px;
+      color: var(--muted);
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 22px;
+      cursor: pointer;
+    }
+    .btn-save-later:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 하단 이동 바 (2단계 공통 규격) */
+    .qfoot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-prev {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 15px;
+      color: var(--muted);
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 20px;
+      cursor: pointer;
+    }
+    .qfoot-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .qfoot-step {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .btn-next {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 15.5px;
+      color: #FFFFFF;
+      background: var(--accent);
+      border: 1.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 22px;
+      cursor: pointer;
+    }
+    .btn-next:hover {
+      background: var(--accent-dark);
+    }
+
+    /* 안내 메시지 토스트 */
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #222222;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      width: max-content;
+      max-width: min(92vw, 480px);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 반응형: 태블릿 이하 (768px) */
+    @media (max-width: 768px) {
+      .identity-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .power-flow {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .mascot-bridge {
+        padding: 4px 0;
+      }
+      .humor-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .funny-icon-wrap {
+        max-width: 200px;
+        margin: 0 auto;
+      }
+    }
+
+    /* 반응형: 모바일 (480px 이하 — 400px 기준 규격) */
+    @media (max-width: 480px) {
+      .wrap {
+        padding: 16px 14px 48px;
+      }
+      .rest-nav {
+        padding: 15px 16px;
+      }
+      .rest-nav-title {
+        font-size: 17px;
+      }
+      .section-card {
+        padding: 18px 16px;
+        margin-bottom: 18px;
+      }
+      .section-heading {
+        font-size: 18px;
+      }
+      .emblem-stage {
+        width: 300px;
+        height: 236px;
+      }
+      .gem-circle {
+        width: 192px;
+        height: 192px;
+      }
+      .flower-circle {
+        width: 134px;
+        height: 134px;
+      }
+      .emblem-captions {
+        width: 300px;
+      }
+      .hero-row {
+        gap: 10px 24px;
+      }
+      .humor-list {
+        grid-template-columns: 1fr;
+      }
+      .qfoot {
+        flex-wrap: wrap;
+      }
+      .qfoot-step {
+        display: none;
+      }
+      .btn-prev, .btn-next {
+        font-size: 14.5px;
+        padding: 10px 16px;
+      }
+    }
+  </style>
+
+  <main class="wrap">
+    <!-- 최상단: 쉼터 네비게이터 -->
+    <header class="rest-nav">
+      <div>
+        <div class="rest-nav-title">쉼터 · 여기까지 그려진 당신의 모습입니다</div>
+        <div class="rest-nav-sub">잠시 숨을 고르고, 지금까지의 답에서 읽힌 결을 가볍게 살펴봅니다.</div>
+      </div>
+      <div class="progress-pill">13개 설문 중 7번째 완료</div>
+    </header>
+
+    <!-- 1단: 보석·꽃 + 나의 결 -->
+    <section class="section-card">
+      <h2 class="section-heading">당신의 결을 닮은 보석과 꽃</h2>
+      <div class="identity-grid">
+        <div>
+          <div class="emblem-stage">
+            <div id="gemCircle" class="circle-frame gem-circle"></div>
+            <div id="flowerCircle" class="circle-frame flower-circle"></div>
+          </div>
+          <div class="emblem-captions">
+            <div id="gemCaption" class="emblem-cap gem-cap"></div>
+            <div id="flowerCaption" class="emblem-cap flower-cap"></div>
+          </div>
+        </div>
+        <div class="gyeol-box">
+          <div class="main-gyeol">
+            <div class="main-gyeol-top">
+              <span id="mainGyeolName" class="main-gyeol-name"></span>
+              <span id="mainGyeolPct" class="main-gyeol-pct"></span>
+            </div>
+            <p id="mainGyeolDesc" class="main-gyeol-desc"></p>
+          </div>
+          <div class="other-gyeol">
+            <div class="other-gyeol-title">함께 흐르는 기타 결 분포</div>
+            <div id="otherGyeolList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2단: 히어로 아이콘과 나의 마스코트 (설문 파일 13절 확정 구조) -->
+    <section class="section-card">
+      <h2 class="section-heading">히어로 아이콘과 나의 마스코트</h2>
+      <div class="hero-row">
+        <div class="hero-group">
+          <span class="hero-label">• 히어로 아이콘:</span>
+          <img id="heroIconA" class="hero-icon" alt="히어로 아이콘 1" />
+          <img id="heroIconS" class="hero-icon" alt="히어로 아이콘 2" />
+          <span id="heroTheme" class="hero-theme"></span>
+        </div>
+        <div class="hero-group">
+          <span class="hero-label">• 나의 마스코트:</span>
+          <img id="mascotTop" class="hero-icon" alt="나의 마스코트" />
+        </div>
+      </div>
+      <div class="power-flow">
+        <div class="cog-card">
+          <div id="cogDiagWrap" class="cog-img-wrap"></div>
+        </div>
+        <div class="mascot-bridge">
+          <img id="mascotMid" alt="나의 마스코트" />
+        </div>
+        <div class="cog-card">
+          <div id="cogSolWrap" class="cog-img-wrap"></div>
+        </div>
+      </div>
+      <div class="answer-box">
+        <p id="q6Answer" class="as-text"></p>
+      </div>
+    </section>
+
+    <!-- 3단: 웃긴 아이콘 + 랜덤 유머 + 당신의 유머코드 -->
+    <section class="section-card">
+      <h2 class="section-heading">당신의 유머코드와 오늘의 한 줄</h2>
+      <div class="humor-grid">
+        <div class="funny-icon-wrap">
+          <div id="funnyIconBox" class="funny-icon-box"></div>
+          <div id="funnyCaption" class="funny-caption"></div>
+        </div>
+        <div>
+          <div id="humorList" class="humor-list"></div>
+          <div class="humor-code-bar">
+            <span id="humorCodeSentence"></span>
+          </div>
+        </div>
+      </div>
+      <div class="more-humor-wrap">
+        <button id="btnMoreHumor" class="btn-more-humor" type="button">
+          다른 유머 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- 저장하고 다음에 계속하기 (로그인 전에는 안내만 띄움) -->
+    <div class="save-later-wrap">
+      <button id="btnSaveLater" class="btn-save-later" type="button">여기까지 저장하고 다음에 계속하기</button>
+    </div>
+
+    <!-- 하단 이동 단추 -->
+    <nav class="qfoot" aria-label="설문 이동">
+      <button id="btnPrev" class="btn-prev" type="button">이전</button>
+      <div class="qfoot-right">
+        <span class="qfoot-step">13개 설문 중 7번째 완료</span>
+        <button id="btnNext" class="btn-next" type="button">다음 설문으로 →</button>
+      </div>
+    </nav>
+  </main>
+
+  <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+
+  </template>
+
+<script>
+var TONE={SAVE_NOTE:'로그인하면 여기까지의 답을 저장하고 다음에 이어서 할 수 있습니다. 지금은 시험판이라 로그인을 지원하지 않습니다.'};
+
+function startStage1(D){
+'use strict';
+var TYPES=D.scoring.types, MAP=D.scoring.map, MAIN=D.scoring.q4_main, EXTRA=D.scoring.q4_extra,
+    KYEOL=D.results.kyeol, CROSS_WORDS=D.results.cross_words, Q6FRONT=D.results.q6_front, SPACE=D.results.space,
+    PEOPLE=D.q1.people, Q=D.q1.questions;
+
+/* 방문 통계(구글 애널리틱스)
+   측정 번호(G-로 시작)를 아래 따옴표 안에 넣으면 켜집니다. 비워 두면 아무것도 보내지 않습니다.
+   보내는 것: 방문, 설문 시작(quiz_start), 결과까지 감(quiz_complete), 나온 결(result_...). */
+var GA_ID='G-N81PR0HVHZ';
+var GA_NAME={D:'kkumgyeol',B:'baramgyeol',O:'namutgyeol',C:'bidangyeol',F:'mulgyeol'};
+
+/*SCORE-BEGIN*/
+// 유형: C 비단결, B 바람결, O 나뭇결, F 물결, D 꿈결. 한 유형에 걸리면 2점, 두 유형이면 각 1점.
+
+
+// 넷째 문항 인물: 1 곤도 마리에, 2 패티 스미스, 3 이효리, 4 김연경, 5 테일러 스위프트
+
+
+function crossOf(p,q){
+  var a=[MAIN[p],EXTRA[p]], b=[MAIN[q],EXTRA[q]];
+  var x=a.filter(function(t){return b.indexOf(t)>=0;});
+  return x.length===1?x[0]:null;
+}
+function q4rep(sel){ return crossOf(sel.pair[0],sel.pair[1])||MAIN[sel.pref]; }
+function typesOf(q,ans){
+  if(q===4) return [q4rep(ans[4])];
+  if(q===3&&ans[3]===3&&ans[5]===1) return ['B'];   // 낯선 길로 떠나는 + 떠나고 싶게 하는
+  if(q===3&&ans[3]===6&&ans[5]===2) return ['C'];   // 우아하고 세련된 + 군더더기 없이 세련된
+  return MAP[q][ans[q]];
+}
+function judge(ans){
+  var s={C:0,B:0,O:0,F:0,D:0}, q, i;
+  for(q=1;q<=7;q++){
+    var x=typesOf(q,ans), pt=(q===4||x.length===1)?2:1;
+    for(i=0;i<x.length;i++) s[x[i]]+=pt;
+  }
+  var top=Math.max.apply(null,TYPES.map(function(t){return s[t];}));
+  var tied=TYPES.filter(function(t){return s[t]===top;});
+  if(tied.length===1) return {type:tied[0],how:0,score:s};
+  var order=[7,6,5,4];
+  for(i=0;i<order.length;i++){
+    var got=typesOf(order[i],ans);
+    var hit=tied.filter(function(t){return got.indexOf(t)>=0;});
+    if(hit.length===1) return {type:hit[0],how:order[i],score:s};
+  }
+  return {type:tied[0],how:-1,score:s};
+}
+/*SCORE-END*/
+
+
+
+
+
+
+// 화면에 놓이는 차례(파워포인트의 차례)
+
+function person(k){ for(var i=0;i<PEOPLE.length;i++) if(PEOPLE[i].k===k) return PEOPLE[i]; return null; }
+
+
+
+function $(id){ return document.getElementById(id); }
+function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+
+var state={view:'intro',qi:0,ans:{},ask:false};
+var photoOk={};          // 넷째 문항 사진: img 폴더에 p1.jpg ~ p5.jpg 가 있으면 그 사진이 보임
+
+/* ---------- 화면 바꾸기 ---------- */
+function paint(){
+  ['intro','q','result'].forEach(function(n){ $('v-'+n).hidden=(n!==state.view); });
+  if(state.view==='q') requestAnimationFrame(drawLink);
+}
+function setView(v){ state.view=v; paint(); window.scrollTo(0,0); }
+
+/* ---------- 문항 ---------- */
+function renderQ(){
+  var q=Q[state.qi], body=$('qbody'), t=$('qtitle');
+  clear(t); t.appendChild(document.createTextNode(q.title));
+  if(q.note){ t.appendChild(document.createTextNode(' ')); t.appendChild(el('small',null,q.note)); }
+  clear(body); body.removeAttribute('style');
+  if(q.kind==='photo') body.appendChild(buildPhotos(q));
+  else if(q.kind==='rows') body.appendChild(buildRows(q));
+  else buildPeople(body);
+  updateFoot();
+}
+function choose(q,n,box){
+  state.ans[q.id]=n;
+  var bs=box.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed',String(i+1===n));
+  updateFoot();
+}
+function buildPhotos(q){
+  var g=el('div','grid c'+q.cols); g.style.maxWidth=q.max+'px';
+  q.opts.forEach(function(o,i){
+    var b=el('button','opt'+(q.card?' card':'')); b.type='button';
+    b.setAttribute('aria-pressed',String(state.ans[q.id]===i+1));
+    var im=el('img'); im.src='img/'+q.pre+'_'+(i+1)+'.jpg'; im.width=q.w; im.height=q.h; im.alt=''; im.style.aspectRatio=q.w+'/'+q.h;
+    b.appendChild(im);
+    var cap=el('span','cap');
+    if(o.strong){ cap.appendChild(document.createTextNode(o.pre||'')); cap.appendChild(el('strong',null,o.strong)); if(o.post) cap.appendChild(document.createTextNode(o.post)); }
+    else cap.appendChild(document.createTextNode(o.ko));
+    if(o.en) cap.appendChild(el('span','en',o.en));
+    b.appendChild(cap);
+    b.addEventListener('click',function(){ choose(q,i+1,g); });
+    g.appendChild(b);
+  });
+  return g;
+}
+function buildRows(q){
+  var g=el('div','rows');
+  q.opts.forEach(function(o,i){
+    var b=el('button','row'); b.type='button';
+    b.setAttribute('aria-pressed',String(state.ans[q.id]===i+1));
+    b.innerHTML=o.icon;                       // 페이지에 적어 둔 그림만 넣음
+    b.appendChild(el('span',null,o.ko));
+    b.addEventListener('click',function(){ choose(q,i+1,g); });
+    g.appendChild(b);
+  });
+  return g;
+}
+
+/* ---------- 넷째 문항: 둘 고르기 ---------- */
+var SIL='<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8D8590" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"></circle><path d="M4.8 20c.9-3.8 3.7-5.8 7.2-5.8s6.3 2 7.2 5.8"></path></svg>';
+function fillPhoto(box,k){
+  clear(box);
+  if(photoOk[k]){ var im=el('img'); im.alt=''; im.src='img/p'+k+'.jpg'; im.addEventListener('load',drawLink); box.appendChild(im); }
+  else { box.innerHTML=SIL; box.appendChild(el('span',null,'사진 자리')); }
+}
+function sel4(){ return state.ans[4]||{pair:[],pref:null}; }
+function buildPeople(body){
+  var s=sel4();
+  state.ask=(s.pair.length===2 && !crossOf(s.pair[0],s.pair[1]) && s.pref!=null);
+  var g=el('div','people'); g.id='people';
+  PEOPLE.forEach(function(p){
+    var c=el('div','person'); c.dataset.k=p.k;
+    var b=el('button','pbtn'); b.type='button';
+    var ph=el('span','pphoto'); fillPhoto(ph,p.k); b.appendChild(ph);
+    b.appendChild(el('span','pname',p.name));
+    b.addEventListener('click',function(){ pickPerson(p.k); });
+    c.appendChild(b);
+    c.appendChild(el('span','pyear',p.year+'년생'));
+    var a=el('a','ptag','# '+p.tag); a.href='https://search.naver.com/search.naver?query='+encodeURIComponent(p.name+' '+p.tag); a.target='_blank'; a.rel='noopener';
+    a.addEventListener('click',function(e){ if(openSmall(a.href)) e.preventDefault(); });
+    c.appendChild(a);
+    g.appendChild(c);
+  });
+  g.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><path id="link" fill="none" stroke="#8A5A6E" stroke-width="4" stroke-linecap="round" visibility="hidden"></path><circle id="la" r="6" fill="#8A5A6E" visibility="hidden"></circle><circle id="lb" r="6" fill="#8A5A6E" visibility="hidden"></circle></svg>');
+  body.appendChild(g);
+  var ask=el('div','ask'); ask.id='ask'; ask.setAttribute('role','status'); ask.hidden=true;
+  ask.appendChild(el('p','askq')); ask.appendChild(el('p','askh','한 사람을 눌러 주세요.'));
+  body.appendChild(ask);
+  body.appendChild(el('p','pnote','해시태그를 누르면 관련된 해당 인물의 활동 내용이 작은 창으로 열립니다.'));
+  body.style.display='flex'; body.style.flexDirection='column'; body.style.gap='14px';
+  refreshPeople();
+}
+function pickPerson(k){
+  var s=sel4(), i=s.pair.indexOf(k);
+  if(state.ask && i>=0){ s.pref=k; }
+  else if(i>=0){ s.pair.splice(i,1); s.pref=null; state.ask=false; }
+  else if(s.pair.length<2){ s.pair.push(k); s.pref=null; }
+  else { s.pair=[k]; s.pref=null; state.ask=false; }   // 셋째 사람을 누르면 앞의 선택이 풀림
+  state.ans[4]=s; refreshPeople();
+}
+function refreshPeople(){
+  var g=$('people'); if(!g) return;
+  var s=sel4();
+  g.querySelectorAll('.person').forEach(function(c){
+    var k=Number(c.dataset.k), on=s.pair.indexOf(k)>=0, b=c.querySelector('.pbtn'), ph=c.querySelector('.pphoto');
+    b.setAttribute('aria-pressed',String(on));
+    c.classList.toggle('dim',state.ask && !on);
+    var old=ph.querySelector('.pfirst'); if(old) ph.removeChild(old);
+    if(state.ask && s.pref===k) ph.appendChild(el('span','pfirst','먼저'));
+  });
+  var ask=$('ask');
+  if(state.ask){
+    var two=PEOPLE.filter(function(p){ return s.pair.indexOf(p.k)>=0; });
+    ask.querySelector('.askq').textContent=two[0].name+two[0].josa+' '+two[1].name+', 결이 서로 다른 두 사람을 고르셨네요. 당신의 팔로워는 둘 가운데 누구를 먼저 찾을까요?';
+    ask.querySelector('.askh').textContent=s.pref?person(s.pref).name+' 쪽을 먼저 찾는다고 답하셨습니다.':'한 사람을 눌러 주세요.';
+    ask.hidden=false;
+  } else ask.hidden=true;
+  drawLink(); updateFoot();
+}
+function drawLink(){
+  var g=$('people'), ln=$('link'); if(!g||!ln) return;
+  var s=sel4(), a=$('la'), b=$('lb');
+  if(s.pair.length<2){ [ln,a,b].forEach(function(n){ n.setAttribute('visibility','hidden'); }); return; }
+  var r=g.getBoundingClientRect(), box=s.pair.map(function(k){ return g.querySelector('.person[data-k="'+k+'"] .pphoto').getBoundingClientRect(); });
+  var pts, cx, cy;
+  if(Math.abs(box[0].top-box[1].top)<20){      // 같은 줄: 사진 위로 휘어 잇는다
+    pts=box.map(function(ph){ return [ph.left+ph.width/2-r.left, ph.top-r.top+2]; });
+    cx=(pts[0][0]+pts[1][0])/2; cy=Math.min(pts[0][1],pts[1][1])-46;
+  } else {                                      // 다른 줄: 사진 왼쪽으로 휘어 잇는다
+    pts=box.map(function(ph){ return [ph.left-r.left+2, ph.top+ph.height/2-r.top]; });
+    cx=Math.min(pts[0][0],pts[1][0])-40; cy=(pts[0][1]+pts[1][1])/2;
+  }
+  ln.setAttribute('d','M'+pts[0][0]+' '+pts[0][1]+' Q'+cx+' '+cy+' '+pts[1][0]+' '+pts[1][1]);
+  a.setAttribute('cx',pts[0][0]); a.setAttribute('cy',pts[0][1]); b.setAttribute('cx',pts[1][0]); b.setAttribute('cy',pts[1][1]);
+  [ln,a,b].forEach(function(n){ n.setAttribute('visibility','visible'); });
+}
+window.addEventListener('resize',drawLink);
+
+/* ---------- 아래 단추 ---------- */
+function ready(q){
+  if(q.id!==4) return !!state.ans[q.id];
+  var s=sel4();
+  return s.pair.length===2 && (!state.ask || s.pref!=null);
+}
+function updateFoot(){
+  var q=Q[state.qi], n=state.qi+1;
+  $('nstep').textContent='7개 설문 중 '+n+'번째';
+  $('nlabel').textContent=n<7?'다음 설문으로':'결과 보기';
+  $('next').disabled=!ready(q);
+  var hint='';
+  if(q.id===4){
+    var s=sel4();
+    if(s.pair.length<2) hint='두 사람을 골라 주세요.';
+    else if(state.ask && s.pref==null) hint='한 사람을 눌러 주세요.';
+  }
+  $('qhint').textContent=hint;
+}
+function go(i){ state.qi=i; state.ask=false; renderQ(); setView('q'); $('qtitle').focus({preventScroll:true}); }
+$('start').addEventListener('click',function(){ state.ans={}; go(0); track('quiz_start'); });
+$('prev').addEventListener('click',function(){ if(state.qi===0) setView('intro'); else go(state.qi-1); });
+$('next').addEventListener('click',function(){
+  var q=Q[state.qi]; if(!ready(q)) return;
+  if(q.id===4){
+    var s=sel4();
+    if(!crossOf(s.pair[0],s.pair[1]) && s.pref==null){ state.ask=true; refreshPeople(); $('ask').scrollIntoView({block:'nearest'}); return; }
+  }
+  if(state.qi<6) go(state.qi+1); else finish();
+});
+
+/* ---------- 결과 ---------- */
+function finish(){
+  var a=state.ans, res=judge(a); state.res=res; var K=KYEOL[res.type], s=a[4], p=s.pair[0], q=s.pair[1], x=crossOf(p,q), s1,s2,s3;
+  if(x){ var other=(MAIN[p]===x)?MAIN[q]:MAIN[p]; s1=KYEOL[x].first; s2=KYEOL[other].second; s3=CROSS_WORDS[x]+', 이 두 가지를 향한 마음이 뚜렷한 당신은 그 분야에서 큰 역량을 발휘할 수 있을 것입니다.'; }
+  else { var out=MAIN[s.pref], inn=MAIN[s.pref===p?q:p]; s1=KYEOL[inn].inner; s2=KYEOL[out].outer; s3='이 둘을 조화롭게 이어 갈 때 당신만의 고유한 결이 만들어질 것입니다.'; }
+  var t6=MAP[6][a[6]][0];
+  $('rcard').style.background=K.tint;
+  $('rimg').src=K.img; $('rimg').alt=K.alt;
+  $('rname').textContent=K.name; $('rline').textContent=K.line;
+  $('rdesc').textContent=K.desc;
+  $('rread').textContent=s1+' '+s2+' '+s3;
+  $('rq6').textContent=Q6FRONT[a[6]]+(t6===res.type?' 모습에서도 같은 결이 보입니다.':' 당신에게는 '+KYEOL[t6].name+'도 함께 흐릅니다.');
+  $('rmood').textContent='당신의 브랜드에는 '+SPACE[a[1]]+' 분위기가 어울립니다. '+K.mbti+' 유형이 좋아할 수 있습니다.';
+  $('rvoice').textContent=K.voice; $('rcrowd').textContent=K.crowd;
+  state.share='나의 결은 '+K.name+'. '+K.line+' #톤앤결';
+  $('sh-threads').href='https://www.threads.com/intent/post?text='+encodeURIComponent(state.share);
+  $('sh-mail').href='mailto:?subject='+encodeURIComponent('나의 결은 '+K.name)+'&body='+encodeURIComponent(state.share);
+  $('sharebox').hidden=true; $('share').setAttribute('aria-expanded','false'); $('sharenote').textContent='';
+  setView('result'); $('rname').focus({preventScroll:true});
+  track('quiz_complete',{gyeol:K.name}); track('result_'+GA_NAME[res.type]);
+}
+var toastTimer=null;
+function toast(msg,ms){ var t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.hidden=true; },ms||3200); }
+function copyShare(done){
+  var text=state.share||'', note=$('sharenote'), fail='복사하지 못했습니다. 이 문구를 직접 옮겨 주세요: '+text;
+  try{ navigator.clipboard.writeText(text).then(function(){ note.textContent=done; },function(){ note.textContent=fail; }); }
+  catch(e){ note.textContent=fail; }
+}
+$('share').addEventListener('click',function(){
+  var b=$('sharebox'); b.hidden=!b.hidden; $('share').setAttribute('aria-expanded',String(!b.hidden));
+});
+$('sh-kakao').addEventListener('click',function(){ copyShare('공유할 문구를 복사했습니다. 카카오톡 대화방에 붙여 넣어 주세요.'); });
+$('sh-mail').addEventListener('click',function(){ copyShare('메일 쓰기 화면을 엽니다. 열리지 않으면 복사해 둔 문구를 붙여 넣어 주세요.'); });
+$('sh-threads').addEventListener('click',function(){ $('sharenote').textContent='스레드의 글쓰기 화면을 새 창으로 엽니다.'; });
+$('sh-insta').addEventListener('click',function(){ copyShare('공유할 문구를 복사했습니다. 인스타그램이 열리면 붙여 넣어 주세요.'); });
+$('sh-fb').addEventListener('click',function(){ copyShare(PAGE_URL?'페이스북의 공유 창을 새 창으로 엽니다. 문구는 복사해 두었으니 붙여 넣어 주세요.':'공유할 문구를 복사했습니다. 페이스북이 열리면 붙여 넣어 주세요.'); });
+$('note').addEventListener('click',function(){ if(state.res) TONE.toStage2(state.res); });
+$('again').addEventListener('click',function(){ state.ans={}; setView('intro'); });
+$('saveLater1').addEventListener('click',function(){ toast(TONE.SAVE_NOTE,5000); track('save_later_click',{at:'stage1_result'}); });
+
+/* ---------- 해시태그: 작은 창 ---------- */
+// 작은 창으로 연다. 창 크기를 받아 주지 않는 환경(휴대폰 등)에서는 새 탭으로 열린다.
+// 창을 아예 띄우지 못하면 false 를 돌려주어, 링크가 제 힘으로 새 탭에 열리게 둔다.
+function openSmall(url){
+  try{
+    var sw=screen.availWidth||520, sh=screen.availHeight||760, w=Math.min(520,sw), h=Math.min(760,sh);
+    var left=Math.max(0,Math.round((sw-w)/2+(screen.availLeft||0))), top=Math.max(0,Math.round((sh-h)/2+(screen.availTop||0)));
+    var win=window.open(url,'tng_tag','popup=yes,width='+w+',height='+h+',left='+left+',top='+top+',resizable=yes,scrollbars=yes');
+    if(win){ try{ win.opener=null; }catch(e){} try{ win.focus(); }catch(e){} return true; }
+  }catch(e){}
+  return false;
+}
+
+/* ---------- 넷째 문항 인물 사진: img 폴더의 p1.jpg ~ p5.jpg ---------- */
+// 1 곤도 마리에, 2 패티 스미스, 3 이효리, 4 김연경, 5 테일러 스위프트. 파일이 없으면 빈 자리로 둔다.
+function probePhotos(){
+  [1,2,3,4,5].forEach(function(k){
+    var im=new Image();
+    im.onload=function(){ photoOk[k]=true; applyPhotos(); };
+    im.onerror=function(){ photoOk[k]=false; };
+    im.src='img/p'+k+'.jpg';
+  });
+}
+function applyPhotos(){
+  document.querySelectorAll('#people .person').forEach(function(c){
+    var ph=c.querySelector('.pphoto'), first=ph.querySelector('.pfirst');
+    fillPhoto(ph,Number(c.dataset.k)); if(first) ph.appendChild(first);
+  });
+}
+
+/* ---------- 공유에 쓰는 이 페이지의 주소 ---------- */
+// 웹에 올려 두었을 때만 주소가 있다. 파일로 열었을 때는 비어 있고, 페이스북은 문구 복사 방식이 된다.
+var PAGE_URL=/^https?:$/.test(location.protocol)?location.href.split('#')[0].split('?')[0]:'';
+if(PAGE_URL) $('sh-fb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PAGE_URL);
+
+/* ---------- 방문 통계 ---------- */
+function initGA(){
+  if(!/^G-[A-Z0-9]{4,}$/.test(GA_ID) || !/^https?:$/.test(location.protocol)) return;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){ window.dataLayer.push(arguments); };
+  window.gtag('js',new Date()); window.gtag('config',GA_ID);
+  var sc=document.createElement('script'); sc.async=true; sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+  document.head.appendChild(sc);
+  $('ganote').hidden=false;
+}
+function track(name,params){ try{ if(window.gtag) window.gtag('event',name,params||{}); }catch(e){} }
+
+/* ---------- 시작 ---------- */
+Q.forEach(function(q){ if(q.kind==='photo') q.opts.forEach(function(o,i){ var im=new Image(); im.src='img/'+q.pre+'_'+(i+1)+'.jpg'; }); });
+Object.keys(KYEOL).forEach(function(k){ var im=new Image(); im.src=KYEOL[k].img; });
+probePhotos();
+paint();
+initGA();
+
+TONE.restart1=function(){ state.ans={}; setView('intro'); };
+}
+
+
+/* ================= 2단계 (입구 문항 ~ 7번 문항, 쉼터 뒤 8~13번 문항) ================= */
+(function(){
+'use strict';
+var CLS={O:'namu',F:'mul',C:'bidan',B:'baram',D:'kkum'};
+var CHECK='<span class="check-dot"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>';
+var host, root, D, st={res:null, ans:{}, resume:false};
+/* 화면 차례: 문항 번호는 이름으로 두고, 보이는 차례만 data/stage2_questions.json의 order를 따른다(설문 파일 2절). */
+var ORDER=[1,2,3,4,5,6,7];
+/* 쉼터 뒤 차례: data/stage2_questions.json의 order_after_shelter. 마지막 문항의 다음은 2단계 답변서(설문 파일 15절)다. */
+var AFTER=[];
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function $(id){ return root.getElementById(id); }
+
+TONE.initStage2=function(data){
+  D=data; host=document.getElementById('stage2');
+  if(D.q2 && D.q2.order) ORDER=D.q2.order;
+  if(D.q2 && D.q2.order_after_shelter) AFTER=D.q2.order_after_shelter;
+  root=host.attachShadow({mode:'open'});
+  root.appendChild(document.getElementById('tpl-s2').content.cloneNode(true));
+};
+
+/* 1단계 결과에서 다섯 결의 차례와 퍼센트를 만든다. 점수의 합은 언제나 14점(설문 파일 3절). */
+function ranks(res){
+  var types=D.scoring.types.slice(), sc=res.score;
+  var rest=types.filter(function(t){ return t!==res.type; });
+  rest.sort(function(a,b){ return (sc[b]-sc[a]) || (types.indexOf(a)-types.indexOf(b)); });
+  return [res.type].concat(rest).map(function(t){ return {t:t, pct:Math.round(sc[t]/14*100)}; });
+}
+TONE.ranks=function(res){ return ranks(res); };
+
+function entryHtml(){
+  var E=D.q2.entry, K=D.results.kyeol, r=ranks(st.res), h='';
+  h+='<section id="view-entry" class="view"><div class="stage"><div class="entry-head">';
+  h+='<p class="entry-kicker">'+esc(E.kicker)+'</p>';
+  h+='<h1 class="entry-lead">'+E.lead.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join(' ')+'</h1></div>';
+  h+='<div class="gyeol-pc-grid">';
+  r.slice(0,2).forEach(function(x,i){
+    var k=K[x.t];
+    h+='<div class="gyeol-card '+CLS[x.t]+' rank'+(i+1)+'">'+(i===0?'<span class="badge-rep">'+esc(E.rep_badge)+'</span>':'')+
+       '<img class="gyeol-img" src="'+esc(k.img)+'" alt="'+esc(k.name)+'">'+
+       '<p class="gyeol-name">'+esc(k.name)+'</p><p class="gyeol-pct">'+x.pct+'%</p>'+
+       '<p class="gyeol-desc">'+esc(k.line)+'</p></div>';
+  });
+  h+='<div class="gyeol-stack">';
+  r.slice(2).forEach(function(x){
+    h+='<div class="gyeol-card '+CLS[x.t]+'"><div class="gyeol-top-row"><p class="gyeol-name">'+esc(K[x.t].name)+'</p><p class="gyeol-pct">'+x.pct+'%</p></div></div>';
+  });
+  h+='</div></div><div class="entry-actions">'+
+     '<button type="button" class="btn-primary" data-go="q'+ORDER[0]+'">'+esc(st.resume?E.resume_button:E.buttons[0])+'</button>'+
+     '<button type="button" class="btn-ghost" data-act="restart1">'+esc(E.buttons[1])+'</button></div></div></section>';
+  return h;
+}
+function cardHtml(q){
+  var n=q.no, k=AFTER.indexOf(n), h='<section id="view-q'+n+'" class="view" hidden><div class="stage"><div class="q-col-grid">';
+  h+='<h1 class="q-main">'+esc(q.question)+'</h1><div class="card-grid" data-q="'+n+'">';
+  q.options.forEach(function(o,i){
+    if(q.photo) h+='<button type="button" class="card-opt photo" data-i="'+(i+1)+'" aria-label="'+esc(o.text)+'"><img class="card-img round" src="'+esc(o.img)+'" alt="'+esc(o.text)+'">'+CHECK+'</button>';
+    else h+='<button type="button" class="card-opt" data-i="'+(i+1)+'"><img class="card-img" src="'+esc(o.img)+'" alt="'+esc(o.alt||o.text)+'"><span class="card-cap">'+esc(o.text)+'</span>'+CHECK+'</button>';
+  });
+  h+='</div>'+(q.end_note?'<div class="end-note">'+esc(q.end_note).replace('2단계 설문을 모두 마치셨습니다. ','2단계 설문을 모두 마치셨습니다.<br>')+'</div>':'')+'</div></div>';
+  h+=footHtml(q);
+  return h;
+}
+/* 쉼터 뒤 문항의 아래 단추 */
+function footHtml(q){
+  var n=q.no, k=AFTER.indexOf(n);
+  return '<footer class="qfoot"><div class="qfoot-inner">'+
+     (k===0 ? '<button type="button" class="btn-prev" data-act="toShelter">이전</button>'
+            : '<button type="button" class="btn-prev" data-go="q'+AFTER[k-1]+'">이전</button>')+
+     '<button type="button" class="btn-next" data-next="'+n+'" disabled><span class="step">'+esc(q.step)+'</span><span aria-hidden="true">→</span><span>'+esc(q.next_label||'다음 설문으로')+'</span></button>'+
+     '</div></footer></section>';
+}
+/* 12번: 식탁 그림에서 자리 고르기 */
+var SEAT_SVG="<svg viewBox=\"0 0 540 370\" class=\"seat-svg\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"벽과 통로 사이에 놓인 빈 모임 식탁과 선택 가능한 네 자리: 안쪽 구석, 가운데, 통로 쪽, 끝자리\">\n          <defs>\n            <!-- 벽면 그라데이션 (따뜻한 아이보리/베이지) -->\n            <linearGradient id=\"backWallGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#F5EFE6\" />\n              <stop offset=\"100%\" stop-color=\"#EAE1D5\" />\n            </linearGradient>\n            <linearGradient id=\"leftWallGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n              <stop offset=\"0%\" stop-color=\"#E6DDD0\" />\n              <stop offset=\"100%\" stop-color=\"#EFE7DC\" />\n            </linearGradient>\n            <!-- 바닥 그라데이션 (안쪽 따뜻한 우드톤 -> 바깥쪽 밝은 통로) -->\n            <linearGradient id=\"floorGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#F7F3EC\" />\n              <stop offset=\"68%\" stop-color=\"#FAF7F2\" />\n              <stop offset=\"100%\" stop-color=\"#FFFFFF\" />\n            </linearGradient>\n            <!-- 통로 영역 은은한 톤 차이 -->\n            <linearGradient id=\"aisleGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\" />\n              <stop offset=\"100%\" stop-color=\"#F2ECE3\" stop-opacity=\"0.65\" />\n            </linearGradient>\n            <!-- 원목 식탁 상판 -->\n            <linearGradient id=\"tableTopGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#E8D2B8\" />\n              <stop offset=\"100%\" stop-color=\"#D9BE9E\" />\n            </linearGradient>\n            <!-- 원목 식탁 두께 앞면 -->\n            <linearGradient id=\"tableEdgeGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#C3A380\" />\n              <stop offset=\"100%\" stop-color=\"#AE8E6C\" />\n            </linearGradient>\n            <!-- 벽등 은은한 빛 -->\n            <radialGradient id=\"lampGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n              <stop offset=\"0%\" stop-color=\"#FFF5D6\" stop-opacity=\"0.85\" />\n              <stop offset=\"100%\" stop-color=\"#FFF5D6\" stop-opacity=\"0\" />\n            </radialGradient>\n            <!-- 라벨 그림자 -->\n            <filter id=\"tagShadow\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"145%\">\n              <feDropShadow dx=\"0\" dy=\"2\" stdDeviation=\"2\" flood-color=\"#2C2A29\" flood-opacity=\"0.1\" />\n            </filter>\n          </defs>\n\n          <!-- =======================================================\n               1. 공간 배경: 바닥 + 위쪽/왼쪽 벽(안쪽) + 아래쪽/오른쪽 통로\n               ======================================================= -->\n          <!-- 전체 바닥 -->\n          <rect x=\"0\" y=\"0\" width=\"540\" height=\"370\" fill=\"url(#floorGrad)\" />\n\n          <!-- 바닥 은은한 마루 결 -->\n          <g stroke=\"#EFE9E0\" stroke-width=\"1\" opacity=\"0.8\">\n            <line x1=\"0\" y1=\"150\" x2=\"540\" y2=\"150\" />\n            <line x1=\"0\" y1=\"196\" x2=\"540\" y2=\"196\" />\n            <line x1=\"0\" y1=\"242\" x2=\"540\" y2=\"242\" />\n            <line x1=\"0\" y1=\"288\" x2=\"540\" y2=\"288\" />\n          </g>\n\n          <!-- 아래쪽/오른쪽 통로 바닥 톤 구분 -->\n          <rect x=\"0\" y=\"298\" width=\"540\" height=\"72\" fill=\"url(#aisleGrad)\" />\n\n          <!-- 뒷벽 (상단) -->\n          <polygon points=\"62,0 540,0 540,104 62,104\" fill=\"url(#backWallGrad)\" />\n          <!-- 뒷벽 웨인스코팅 몰딩 -->\n          <g stroke=\"#DFD5C6\" stroke-width=\"1\" fill=\"none\">\n            <rect x=\"86\" y=\"16\" width=\"84\" height=\"66\" rx=\"2\" />\n            <rect x=\"190\" y=\"16\" width=\"96\" height=\"66\" rx=\"2\" />\n            <rect x=\"306\" y=\"16\" width=\"96\" height=\"66\" rx=\"2\" />\n            <rect x=\"422\" y=\"16\" width=\"92\" height=\"66\" rx=\"2\" />\n          </g>\n          <!-- 뒷벽 은은한 미니멀 액자 -->\n          <g transform=\"translate(216, 26)\" opacity=\"0.85\">\n            <rect x=\"0\" y=\"0\" width=\"44\" height=\"34\" rx=\"2\" fill=\"#FAF7F2\" stroke=\"#CFC4B4\" stroke-width=\"1.2\" />\n            <circle cx=\"15\" cy=\"14\" r=\"4.5\" fill=\"#DFD3C3\" />\n            <path d=\"M7 27 L17 17 L25 23 L32 15 L38 27 Z\" fill=\"#D5C8B7\" />\n          </g>\n          <!-- 뒷벽 은은한 벽등 -->\n          <g transform=\"translate(354, 40)\">\n            <circle cx=\"0\" cy=\"4\" r=\"24\" fill=\"url(#lampGlow)\" />\n            <rect x=\"-2\" y=\"2\" width=\"4\" height=\"10\" rx=\"1\" fill=\"#C4B5A2\" />\n            <path d=\"M-8 3 L8 3 L6 -7 L-6 -7 Z\" fill=\"#FFFDF9\" stroke=\"#D5C9B9\" stroke-width=\"1\" />\n          </g>\n          <!-- 뒷벽 걸레받이 -->\n          <rect x=\"62\" y=\"96\" width=\"478\" height=\"8\" fill=\"#DED4C6\" />\n          <line x1=\"62\" y1=\"104\" x2=\"540\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n\n          <!-- 왼쪽 벽 (안쪽 구석을 감싸는 사선 벽면) -->\n          <polygon points=\"0,0 62,0 62,104 0,204\" fill=\"url(#leftWallGrad)\" />\n          <!-- 왼쪽 벽 걸레받이 -->\n          <polygon points=\"0,194 62,96 62,104 0,204\" fill=\"#D6CBBB\" />\n          <line x1=\"62\" y1=\"0\" x2=\"62\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n          <line x1=\"0\" y1=\"204\" x2=\"62\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n\n          <!-- 공간 라벨: 벽 (작고 은은하게) -->\n          <g transform=\"translate(30, 44)\" opacity=\"0.88\">\n            <rect x=\"-15\" y=\"-10\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#FFFFFF\" fill-opacity=\"0.82\" stroke=\"#DCD3C6\" stroke-width=\"1\" />\n            <text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7D766D\">벽</text>\n          </g>\n\n          <!-- 공간 라벨 & 출입 동선: 통로 (아래쪽/오른쪽 열린 동선) -->\n          <g opacity=\"0.9\">\n            <line x1=\"42\" y1=\"336\" x2=\"432\" y2=\"336\" stroke=\"#D6CEC3\" stroke-width=\"1.3\" stroke-dasharray=\"5 5\" />\n            <!-- 열린 화살표 -->\n            <path d=\"M428 331 L436 336 L428 341\" fill=\"none\" stroke=\"#C5BCB0\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n            <rect x=\"446\" y=\"325\" width=\"58\" height=\"22\" rx=\"4\" fill=\"#FFFFFF\" fill-opacity=\"0.9\" stroke=\"#E2DBD0\" stroke-width=\"1\" />\n            <text x=\"475\" y=\"340\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7D766D\">통로 →</text>\n          </g>\n\n          <!-- 식탁 바닥 그림자 -->\n          <ellipse cx=\"268\" cy=\"252\" rx=\"168\" ry=\"26\" fill=\"#2C2A29\" opacity=\"0.06\" />\n\n          <!-- =======================================================\n               2. 뒷줄 의자 3개: [안쪽 구석], [가운데], 보조 빈 의자\n               ======================================================= -->\n\n          <!-- ★ 보기 1: 안쪽 구석 (위쪽 벽 + 왼쪽 벽 모서리) -->\n          <g class=\"seat-target\" data-seat=\"안쪽 구석\" data-i=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"안쪽 구석 자리 선택\" aria-pressed=\"false\" transform=\"translate(154, 126)\">\n            <ellipse class=\"select-ring\" cx=\"0\" cy=\"18\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-16\" y1=\"22\" x2=\"-16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"16\" y1=\"22\" x2=\"16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <!-- 등받이 -->\n              <rect class=\"chair-back\" x=\"-20\" y=\"-12\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <line x1=\"-10\" y1=\"8\" x2=\"-10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-21,14 21,14 24,28 -24,28\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(21, -12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(0, -32)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-35\" y=\"-12\" width=\"70\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">안쪽 구석</text>\n              </g>\n            </g>\n          </g>\n\n          <!-- ★ 보기 2: 가운데 (식탁 긴 변의 한복판) -->\n          <g class=\"seat-target\" data-seat=\"가운데\" data-i=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"가운데 자리 선택\" aria-pressed=\"false\" transform=\"translate(264, 126)\">\n            <ellipse class=\"select-ring\" cx=\"0\" cy=\"18\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-16\" y1=\"22\" x2=\"-16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"16\" y1=\"22\" x2=\"16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <!-- 등받이 -->\n              <rect class=\"chair-back\" x=\"-20\" y=\"-12\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <line x1=\"-10\" y1=\"8\" x2=\"-10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-21,14 21,14 24,28 -24,28\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(21, -12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(0, -32)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-28\" y=\"-12\" width=\"56\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">가운데</text>\n              </g>\n            </g>\n          </g>\n\n          <!-- 흐릿한 보조 빈 의자 (뒷줄 오른쪽) -->\n          <g transform=\"translate(370, 126)\" opacity=\"0.42\" aria-hidden=\"true\">\n            <rect x=\"-18\" y=\"-10\" width=\"36\" height=\"18\" rx=\"4\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n            <line x1=\"-9\" y1=\"8\" x2=\"-9\" y2=\"15\" stroke=\"#CFC5B8\" stroke-width=\"1.6\" />\n            <line x1=\"9\" y1=\"8\" x2=\"9\" y2=\"15\" stroke=\"#CFC5B8\" stroke-width=\"1.6\" />\n            <polygon points=\"-19,14 19,14 22,26 -22,26\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n          </g>\n\n          <!-- =======================================================\n               3. 중앙 3/4 입체 원목 직사각형 식탁\n               ======================================================= -->\n          <g>\n            <!-- 식탁 뒷다리 -->\n            <polygon points=\"150,234 157,234 155,274 149,274\" fill=\"#AE8E6C\" />\n            <polygon points=\"374,234 381,234 383,274 377,274\" fill=\"#AE8E6C\" />\n            <!-- 식탁 앞다리 -->\n            <polygon points=\"120,234 129,234 124,290 116,290\" fill=\"#BE9E7B\" stroke=\"#A68664\" stroke-width=\"1\" />\n            <polygon points=\"402,234 411,234 416,290 408,290\" fill=\"#BE9E7B\" stroke=\"#A68664\" stroke-width=\"1\" />\n\n            <!-- 식탁 앞면 두께 -->\n            <polygon points=\"104,224 426,224 424,239 106,239\" fill=\"url(#tableEdgeGrad)\" stroke=\"#A68664\" stroke-width=\"1.2\" />\n\n            <!-- 식탁 상판 (3/4 원근) -->\n            <polygon points=\"130,142 400,142 426,224 104,224\" fill=\"url(#tableTopGrad)\" stroke=\"#B79774\" stroke-width=\"1.4\" stroke-linejoin=\"round\" />\n\n            <!-- 은은한 원목 결 -->\n            <line x1=\"123\" y1=\"168\" x2=\"407\" y2=\"168\" stroke=\"#D1B390\" stroke-width=\"1\" opacity=\"0.65\" />\n            <line x1=\"115\" y1=\"196\" x2=\"416\" y2=\"196\" stroke=\"#D1B390\" stroke-width=\"1\" opacity=\"0.65\" />\n\n            <!-- 테이블 위 최소 정물 소품 (물병 & 유리컵 2개) -->\n            <g transform=\"translate(264, 182)\" opacity=\"0.9\">\n              <!-- 물병 그림자 & 본체 -->\n              <ellipse cx=\"-10\" cy=\"9\" rx=\"9\" ry=\"3.2\" fill=\"#2C2A29\" opacity=\"0.08\" />\n              <path d=\"M-15 8 L-16 -3 C-16 -6 -13 -8 -12 -12 L-8 -12 C-7 -8 -4 -6 -4 -3 L-5 8 Z\" fill=\"#FFFFFF\" fill-opacity=\"0.88\" stroke=\"#C5BBB0\" stroke-width=\"1.1\" />\n              <path d=\"M-15 2 Q-10 4 -5 2 L-5 7 Q-10 9 -15 7 Z\" fill=\"#E3EDF5\" opacity=\"0.7\" />\n              <!-- 컵 1 -->\n              <ellipse cx=\"8\" cy=\"10\" rx=\"5.5\" ry=\"2.2\" fill=\"#2C2A29\" opacity=\"0.07\" />\n              <rect x=\"4\" y=\"2\" width=\"8\" height=\"8\" rx=\"1.5\" fill=\"#FFFFFF\" fill-opacity=\"0.85\" stroke=\"#C5BBB0\" stroke-width=\"1\" />\n              <!-- 컵 2 -->\n              <ellipse cx=\"21\" cy=\"7\" rx=\"5\" ry=\"2\" fill=\"#2C2A29\" opacity=\"0.06\" />\n              <rect x=\"17.5\" y=\"0\" width=\"7.5\" height=\"7\" rx=\"1.5\" fill=\"#FFFFFF\" fill-opacity=\"0.85\" stroke=\"#C5BBB0\" stroke-width=\"1\" />\n            </g>\n          </g>\n\n          <!-- =======================================================\n               4. 오른쪽 짧은 변 머리자리: ★ 보기 4 [끝자리]\n               ======================================================= -->\n          <g class=\"seat-target\" data-seat=\"끝자리\" data-i=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"끝자리 선택\" aria-pressed=\"false\" transform=\"translate(458, 184)\">\n            <ellipse class=\"select-ring\" cx=\"2\" cy=\"24\" rx=\"34\" ry=\"16\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-15\" y1=\"22\" x2=\"-17\" y2=\"52\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"15\" y1=\"24\" x2=\"17\" y2=\"54\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"14\" y1=\"12\" x2=\"16\" y2=\"40\" stroke=\"#B6A897\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-20,10 15,8 21,25 -16,27\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 등받이 (오른쪽 바깥) -->\n              <path class=\"chair-back\" d=\"M12,-15 L26,-10 L24,20 L10,15 Z\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(26, -12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(2, -33)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-28\" y=\"-12\" width=\"56\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">끝자리</text>\n              </g>\n            </g>\n          </g>\n\n          <!-- =======================================================\n               5. 앞줄 의자 3개: 보조 빈 의자 2개 + ★ 보기 3 [통로 쪽]\n               ======================================================= -->\n\n          <!-- 흐릿한 보조 빈 의자 (앞줄 왼쪽) -->\n          <g transform=\"translate(154, 250)\" opacity=\"0.42\" aria-hidden=\"true\">\n            <line x1=\"-16\" y1=\"16\" x2=\"-18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <line x1=\"16\" y1=\"16\" x2=\"18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <polygon points=\"-21,0 21,0 24,16 -24,16\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n            <rect x=\"-20\" y=\"14\" width=\"40\" height=\"18\" rx=\"4\" fill=\"#FAF7F2\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n          </g>\n\n          <!-- 흐릿한 보조 빈 의자 (앞줄 중앙) -->\n          <g transform=\"translate(264, 250)\" opacity=\"0.42\" aria-hidden=\"true\">\n            <line x1=\"-16\" y1=\"16\" x2=\"-18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <line x1=\"16\" y1=\"16\" x2=\"18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <polygon points=\"-21,0 21,0 24,16 -24,16\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n            <rect x=\"-20\" y=\"14\" width=\"40\" height=\"18\" rx=\"4\" fill=\"#FAF7F2\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n          </g>\n\n          <!-- ★ 보기 3: 통로 쪽 (아래쪽/오른쪽 바깥 통로로 바로 열린 자리) -->\n          <g class=\"seat-target\" data-seat=\"통로 쪽\" data-i=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"통로 쪽 자리 선택\" aria-pressed=\"false\" transform=\"translate(376, 250)\">\n            <ellipse class=\"select-ring\" cx=\"0\" cy=\"24\" rx=\"36\" ry=\"15\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-18\" y1=\"18\" x2=\"-20\" y2=\"48\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"18\" y1=\"18\" x2=\"20\" y2=\"48\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-22,0 22,0 25,16 -25,16\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 등받이 (앞쪽 바깥) -->\n              <rect class=\"chair-back\" x=\"-22\" y=\"14\" width=\"44\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(23, 12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(0, 54)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-30\" y=\"-12\" width=\"60\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">통로 쪽</text>\n              </g>\n            </g>\n          </g>\n        </svg>";
+function seatHtml(q){
+  var h='<section id="view-q'+q.no+'" class="view" hidden><div class="stage"><div class="q-col-grid">';
+  h+='<p class="scene-desc">'+esc(q.scene)+'</p><h1 class="q-main">'+esc(q.question)+'</h1>';
+  h+='<div class="seat-scene" data-seat-q="'+q.no+'">'+SEAT_SVG+'</div></div></div>';
+  return h+footHtml(q);
+}
+function qHtml(q){
+  if(q.kind==='cards') return cardHtml(q);
+  if(q.kind==='seats') return seatHtml(q);
+  var n=q.no, h='<section id="view-q'+n+'" class="view" hidden><div class="stage">';
+  var photo=(n===5||n===6);
+  h+='<div class="'+(photo?'q-col-photo':'q-col-text')+'">';
+  if(q.scene_img) h+='<img class="scene-photo" src="'+esc(q.scene_img)+'" alt="">';
+  if(q.scene) h+='<p class="scene-desc">'+esc(q.scene)+'</p>';
+  h+='<h1 class="q-main">'+esc(q.question)+'</h1>';
+  if(n===5){
+    h+='<div class="img-grid" data-q="5">';
+    q.options.forEach(function(o,i){ h+='<button type="button" class="img-opt" data-i="'+(i+1)+'" aria-label="'+esc(o.text)+'"><img src="'+esc(o.img)+'" alt="'+esc(o.text)+'">'+CHECK+'</button>'; });
+  } else if(n===6){
+    h+='<div class="shape-grid" data-q="6">';
+    q.options.forEach(function(o,i){ h+='<button type="button" class="shape-opt" data-i="'+(i+1)+'" aria-label="'+esc(o.text)+'"><img src="'+esc(o.img)+'" alt="'+esc(o.text)+'">'+CHECK+'</button>'; });
+  } else {
+    h+='<div class="opt-list" data-q="'+n+'">';
+    q.options.forEach(function(o,i){
+      if(o.sub_html!==undefined) h+='<button type="button" class="opt-item" data-i="'+(i+1)+'"><span class="toast-wrap"><span class="toast-title">'+esc(o.text)+'</span><span class="toast-sub">'+o.sub_html+'</span></span>'+CHECK+'</button>';
+      else h+='<button type="button" class="opt-item" data-i="'+(i+1)+'"><span class="opt-text">'+esc(o.text)+'</span>'+CHECK+'</button>';
+    });
+  }
+  h+='</div></div></div>';
+  h+='<footer class="qfoot"><div class="qfoot-inner">'+
+     (n===ORDER[0] && !st.resume ? '<button type="button" class="btn-prev" data-act="back1">이전</button>'
+                          : '<button type="button" class="btn-prev" data-go="'+(n===ORDER[0]?'entry':'q'+ORDER[ORDER.indexOf(n)-1])+'">이전</button>')+
+     '<button type="button" class="btn-next" data-next="'+n+'" disabled><span class="step">'+esc(q.step)+'</span><span aria-hidden="true">→</span><span>다음 설문으로</span></button>'+
+     '</div></footer></section>';
+  return h;
+}
+/* 안내 문구: 바깥 화면의 안내 칸(#toast)을 함께 쓴다. */
+var s2timer=null;
+function s2toast(m){
+  var t=document.getElementById('toast'); if(!t) return;
+  t.textContent=m; t.hidden=false; clearTimeout(s2timer); s2timer=setTimeout(function(){ t.hidden=true; },5000);
+}
+function show(name){
+  root.querySelectorAll('.view').forEach(function(v){ v.hidden=(v.id!=='view-'+name); });
+  window.scrollTo(0,0);
+}
+/* ===== 2단계 답변서 (설문 파일 15절). 글은 data/stage2_answers.json, 그림은 data/shelter.json ===== */
+function shortCite(c){ var p=c.slice(1,-1).split('. '); return '('+p[p.length-1]+')'; }
+function splitAns(n,a,i){
+  var lines=a.trim().split('\n').filter(function(l){ return l.trim(); }), cite='', body;
+  for(var j=lines.length-1;j>=0;j--){ if(lines[j].charAt(0)==='('){ cite=lines[j]; break; } }
+  if(D.answers.sheet.analysis_only.indexOf(n)>=0){
+    var m=a.match(/\*\*\[분석\]\*\*\s*([\s\S]*?)\s*\*\*\[솔루션\]\*\*/);
+    body=m?m[1].replace(/\s*\n\s*/g,' '):a;
+    var ac=D.answers.sheet.analysis_cites&&D.answers.sheet.analysis_cites[String(n)];
+    return {body:body, cite:(ac&&ac[i])||shortCite(cite)};
+  }
+  if(lines.length>1 && lines[lines.length-1].charAt(0)==='(') lines.pop(); else cite='';
+  body=lines.join(' ');
+  if(!cite){ var mm=body.match(/\s*(\([^()]*\d{4}[^()]*\))\s*$/); if(mm){ cite=mm[1]; body=body.slice(0,mm.index); } }
+  return {body:body, cite:cite?shortCite(cite):''};
+}
+function ansHtml(n){
+  var q=null; D.answers.questions.forEach(function(x){ if(x.no===n) q=x; });
+  var o=q && q.options[st.ans[n]-1]; if(!o) return '';
+  var a=splitAns(n,o.answer,st.ans[n]-1);
+  return '<div class="sheet-ans"><p class="sheet-ans-body">'+esc(a.body)+'</p>'+(a.cite?'<p class="sheet-ans-cite">'+esc(a.cite)+'</p>':'')+'</div>';
+}
+function sheetHtml(){
+  var S=D.answers.sheet, K=D.results.kyeol, r=ranks(st.res), SH=D.shelter;
+  var m=SH.q6_mascot[st.ans[6]-1], hi=SH.q7_hero_icon[st.ans[7]-1], h='';
+  h+='<section id="view-sheet" class="view" hidden><div class="sheet-wrap">';
+  h+='<header class="sheet-head"><h1 class="sheet-title">'+esc(S.title)+'</h1></header>';
+  h+='<section class="sheet-card"><div class="sheet-intro"><div class="sheet-gyeol">';
+  h+='<div class="sheet-main-g"><div class="sheet-main-g-top"><span class="sheet-main-g-name">'+esc(K[r[0].t].name)+'</span><span class="sheet-main-g-pct">'+r[0].pct+'%</span></div>';
+  h+='<p class="sheet-main-g-line">'+esc(K[r[0].t].line)+'</p></div>';
+  h+='<div class="sheet-og"><div class="sheet-og-title">'+esc(S.labels.other_gyeol)+'</div>';
+  r.slice(1).forEach(function(o){
+    h+='<div class="sheet-og-row"><span>'+esc(K[o.t].name)+'</span><span class="sheet-og-bar"><i style="width:'+o.pct+'%"></i></span><span class="sheet-og-pct">'+o.pct+'%</span></div>';
+  });
+  h+='</div></div><div class="sheet-symbols">';
+  h+='<figure class="sheet-sym sheet-mascot"><img src="'+esc(m.mascotImg)+'" alt="'+esc(S.labels.mascot+' '+m.mascotName)+'"><figcaption>'+esc(S.labels.mascot)+' · '+esc(m.mascotName)+'</figcaption></figure>';
+  h+='<figure class="sheet-sym"><div class="sheet-hero-icons"><img src="'+esc(hi.iconA)+'" alt="'+esc(S.labels.hero)+' 1"><img src="'+esc(hi.iconS)+'" alt="'+esc(S.labels.hero)+' 2"></div><figcaption>'+esc(S.labels.hero)+' '+esc(hi.theme)+'</figcaption></figure>';
+  h+='</div></div>'+ansHtml(S.intro_answer)+'</section>';
+  S.sections.forEach(function(s){
+    h+='<section class="sheet-card"><h2 class="sheet-sec-title">'+esc(s.title)+'</h2><p class="sheet-sec-desc">'+esc(s.desc)+'</p>';
+    s.nos.forEach(function(n){ h+=ansHtml(n); });
+    h+='</section>';
+  });
+  h+='<section class="sheet-card sheet-next"><h2 class="sheet-sec-title">'+esc(S.next.title)+'</h2>'+S.next.paras.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join('')+'</section>';
+  h+='<section class="sheet-end"><button type="button" class="sheet-btn ghost" data-sheet="save">'+esc(S.buttons.save)+'</button>';
+  h+='<div class="sheet-fork"><button type="button" class="sheet-btn" data-sheet="note">'+esc(S.buttons.note)+'</button><button type="button" class="sheet-btn" data-sheet="stage3">'+esc(S.buttons.stage3)+'</button></div></section>';
+  h+='</div></section>';
+  return h;
+}
+function showSheet(){
+  var old=$('view-sheet'); if(old) old.parentNode.removeChild(old);
+  $('s2root').insertAdjacentHTML('beforeend',sheetHtml());
+  var S=D.answers.sheet;
+  root.querySelectorAll('[data-sheet]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.dataset.sheet;
+      if(k==='save'){ s2toast(TONE.SAVE_NOTE); try{ if(window.gtag) window.gtag('event','save_later_click',{at:'stage2_sheet'}); }catch(e){} }
+      else s2toast(S.toasts[k]);
+    });
+  });
+  show('sheet');
+}
+TONE.showStage2=function(view){
+  document.getElementById('stage1').hidden=true; document.getElementById('shelter').hidden=true; host.hidden=false; show(view);
+};
+/* opt.entry: 입구 문항을 보일지. 1단계 결과를 바로 앞에서 보고 들어올 때는 건너뛴다(설문 3절).
+   opt.resume: 2단계 도중에 멈췄다가 이어서 들어올 때(로그인 뒤). 입구 문항 단추 글이 '이 모습으로 이어서 합니다'로 바뀐다. */
+TONE.toStage2=function(res,opt){
+  opt=opt||{}; st.res=res; st.ans={}; st.resume=!!opt.resume;
+  var h=entryHtml(); D.q2.questions.forEach(function(q){ h+=qHtml(q); });
+  $('s2root').innerHTML=h;
+  root.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ show(b.dataset.go); }); });
+  root.querySelector('[data-act="restart1"]').addEventListener('click',function(){
+    host.hidden=true; document.getElementById('stage1').hidden=false; TONE.restart1(); window.scrollTo(0,0);
+  });
+  root.querySelectorAll('[data-q]').forEach(function(g){
+    var n=Number(g.dataset.q);
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b||!g.contains(b)) return;
+      g.querySelectorAll('button').forEach(function(x){ x.classList.remove('selected'); });
+      b.classList.add('selected'); st.ans[n]=Number(b.dataset.i);
+      root.querySelector('[data-next="'+n+'"]').disabled=false;
+    });
+  });
+  root.querySelectorAll('[data-seat-q]').forEach(function(g){
+    var n=Number(g.dataset.seatQ), seats=[].slice.call(g.querySelectorAll('.seat-target'));
+    function pick(el){
+      seats.forEach(function(s){ var on=(s===el); s.classList.toggle('is-selected',on); s.setAttribute('aria-pressed',String(on)); });
+      st.ans[n]=Number(el.dataset.i); root.querySelector('[data-next="'+n+'"]').disabled=false;
+    }
+    seats.forEach(function(el){
+      el.addEventListener('click',function(){ pick(el); });
+      el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(el); } });
+    });
+  });
+  root.querySelectorAll('[data-next]').forEach(function(b){
+    var n=Number(b.dataset.next);
+    b.addEventListener('click',function(){
+      if(!st.ans[n]) return;
+      var a=AFTER.indexOf(n);
+      if(a>=0){
+        if(a<AFTER.length-1) show('q'+AFTER[a+1]);
+        else if(AFTER[a]<D.q2.total_questions) s2toast((AFTER[a]+1)+'번 문항은 아직 준비 중입니다.');
+        else showSheet();
+        return;
+      }
+      var k=ORDER.indexOf(n);
+      if(k<ORDER.length-1) show('q'+ORDER[k+1]); else TONE.toShelter(st.res, st.ans);
+    });
+  });
+  var bs=root.querySelector('[data-act="toShelter"]');
+  if(bs) bs.addEventListener('click',function(){
+    host.hidden=true; document.getElementById('shelter').hidden=false; window.scrollTo(0,0);
+  });
+  var b1=root.querySelector('[data-act="back1"]');
+  if(b1) b1.addEventListener('click',function(){
+    host.hidden=true; document.getElementById('stage1').hidden=false; window.scrollTo(0,0);
+  });
+  TONE.showStage2(opt.entry?'entry':'q'+ORDER[0]);
+};
+})();
+
+/* ================= 쉼터 (7번 문항 뒤) ================= */
+(function(){
+'use strict';
+var host, root, D, st={};
+function $(id){ return root.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var toastTimer=null, shuffled=[], pos=0;
+
+TONE.initShelter=function(data){
+  D=data; host=document.getElementById('shelter');
+  root=host.attachShadow({mode:'open'});
+  root.appendChild(document.getElementById('tpl-sh').content.cloneNode(true));
+  $('btnMoreHumor').addEventListener('click',function(){
+    // 처음에 한 번 섞어 둔 목록을 앞에서부터 6개씩 보여 줌. 끝까지 보면 다시 섞음.
+    var n=D.humor.show.page; pos+=n;
+    if(pos+n>shuffled.length){ shuffled=shuffle(D.humor.items); pos=0; }
+    renderHumors();
+  });
+  $('btnSaveLater').addEventListener('click',function(){
+    showToast(TONE.SAVE_NOTE,5000);
+    try{ if(window.gtag) window.gtag('event','save_later_click',{at:'shelter'}); }catch(e){}
+  });
+  $('btnPrev').addEventListener('click',function(){ host.hidden=true; TONE.showStage2('q7'); });
+  $('btnNext').addEventListener('click',function(){ host.hidden=true; TONE.showStage2('q'+((D.q2&&D.q2.order_after_shelter)?D.q2.order_after_shelter[0]:8)); });
+};
+function showToast(m,ms){
+  var el=$('toastMsg'); el.textContent=m; el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove('show'); },ms||2200);
+}
+function shuffle(a){ var c=a.slice(); for(var i=c.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=c[i]; c[i]=c[j]; c[j]=t; } return c; }
+function circle(cEl,capEl,o){
+  cEl.style.background=o.bg; cEl.innerHTML='';
+  var im=document.createElement('img'); im.src=o.img; im.alt=o.name;
+  im.onerror=function(){ cEl.innerHTML='<div class="circle-fallback">'+esc(o.name)+'</div>'; };
+  cEl.appendChild(im);
+  capEl.innerHTML='<div class="circle-tag">'+esc(o.tag)+'</div><div class="circle-name">'+esc(o.name)+'</div><div class="circle-desc">'+esc(o.desc)+'</div>';
+}
+function imageBox(w,src,label){
+  w.innerHTML=''; var im=document.createElement('img'); im.src=src; im.alt=label;
+  im.onerror=function(){ w.innerHTML='<div class="cog-fallback">'+esc(label)+'</div>'; };
+  w.appendChild(im);
+}
+function renderHumors(){
+  var slice=shuffled.slice(pos,pos+D.humor.show.page);
+  $('humorList').innerHTML=slice.map(function(h,i){
+    return '<div class="humor-item"><span class="humor-num">'+(i+1)+'.</span><span class="humor-body"><span class="humor-q">'+esc(h.q)+'</span>\n          <span class="humor-a">'+esc(h.a)+'</span></span></div>';
+  }).join('');
+  $('btnMoreHumor').textContent=D.humor.show.button;
+}
+TONE.toShelter=function(res, ans){
+  var K=D.results.kyeol, r=TONE.ranks(res), S=D.shelter;
+  // 1단: 나의 결 (소개 글은 1단계 결 소개와 같게)
+  $('mainGyeolName').textContent=K[r[0].t].name;
+  $('mainGyeolPct').textContent=r[0].pct+'%';
+  $('mainGyeolDesc').textContent=K[r[0].t].line;
+  $('otherGyeolList').innerHTML=r.slice(1).map(function(o){
+    return '<div class="dist-row"><span>'+esc(K[o.t].name)+'</span><div class="dist-track"><div class="dist-fill" style="width:'+o.pct+'%"></div></div><span class="dist-pct">'+o.pct+'%</span></div>';
+  }).join('');
+  // 1단: 5번 보석과 꽃
+  var g=S.q5_gem_flower[ans[5]-1];
+  circle($('gemCircle'),$('gemCaption'),{tag:'상징 보석',name:g.gem,desc:g.gemDesc,img:g.gemImg,bg:g.gemColor});
+  circle($('flowerCircle'),$('flowerCaption'),{tag:'꽃과 꽃말',name:g.flower,desc:g.flowerDesc,img:g.flowerImg,bg:g.flowerColor});
+  // 2단: 7번 히어로 아이콘, 6번 마스코트
+  var h=S.q7_hero_icon[ans[7]-1];
+  $('heroIconA').src=h.iconA; $('heroIconS').src=h.iconS; $('heroTheme').textContent=h.theme;
+  var m=S.q6_mascot[ans[6]-1];
+  $('mascotTop').src=m.mascotImg; $('mascotTop').alt=m.mascotName;
+  $('mascotMid').src=m.mascotImg; $('mascotMid').alt=m.mascotName;
+  imageBox($('cogDiagWrap'),m.diagImg,'진단 그림'); imageBox($('cogSolWrap'),m.solImg,'처방 그림');
+  $('q6Answer').textContent=m.answer;
+  // 3단: 4번 건배사 → 웃긴 그림, 유머코드, 문장
+  var f=S.q4_humor_code[ans[4]-1], box=$('funnyIconBox');
+  box.innerHTML=''; var im=document.createElement('img'); im.src=f.img; im.alt=f.caption;
+  im.onerror=function(){ box.innerHTML='<div class="funny-fallback">'+esc(f.caption)+'</div>'; };
+  box.appendChild(im);
+  $('funnyCaption').innerHTML='<span class="funny-title">'+esc(f.caption)+'</span>당신의 유머코드 · '+esc(f.humorCode);
+  $('humorCodeSentence').textContent=f.sentence;
+  // 유머 목록
+  shuffled=shuffle(D.humor.items); pos=0; renderHumors();
+  document.getElementById('stage1').hidden=true; document.getElementById('stage2').hidden=true; host.hidden=false;
+  window.scrollTo(0,0);
+};
+})();
+
+/* ================= 내용 파일 불러오기 ================= */
+(function(){
+var files={q1:'stage1_questions',scoring:'stage1_scoring',results:'stage1_results',q2:'stage2_questions',shelter:'shelter',humor:'humor',answers:'stage2_answers'};
+var keys=Object.keys(files);
+Promise.all(keys.map(function(k){
+  return fetch('data/'+files[k]+'.json').then(function(r){ if(!r.ok) throw new Error(files[k]); return r.json(); });
+})).then(function(arr){
+  var D={}; keys.forEach(function(k,i){ D[k]=arr[i]; });
+  startStage1(D); TONE.initStage2(D); TONE.initShelter(D);
+}).catch(function(){
+  document.getElementById('stage1').innerHTML='<div class="loadfail"><p><b>내용 파일을 불러오지 못했습니다.</b></p><p>이 화면은 data 폴더의 내용 파일(.json)을 읽어서 그립니다. 파일을 더블클릭해서 열면 브라우저가 읽기를 막습니다. 같은 폴더의 「서버 켜기.bat」으로 열거나, 깃허브 페이지 같은 웹 서버에 올려서 열어 주십시오.</p></div>';
+});
+})();
+</script>
+</body>
+</html>

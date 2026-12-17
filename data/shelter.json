@@ -1,0 +1,177 @@
+{
+  "_source": "톤앤결_2단계/쉼터_미리보기.html (Q5_DATA, Q6_DATA, Q7_DATA, Q4_DATA)",
+  "q5_gem_flower": [
+    {
+      "label": "1. 단체 사진",
+      "gem": "감람석",
+      "gemDesc": "친구와의 화합, 희망, 명랑한 분위기 메이커",
+      "gemImg": "img/gem_1.jpg",
+      "gemColor": "#6B8E5E",
+      "flower": "수국",
+      "flowerDesc": "깊은 이해와 포용, 서로 다른 친구들이 조화롭게 함께하는 관계",
+      "flowerImg": "img/flower_1.jpg",
+      "flowerColor": "#7B8CC4"
+    },
+    {
+      "label": "2. 노래",
+      "gem": "루비 · 선스톤",
+      "gemDesc": "열정, 용기, 강렬한 개성과 리더십",
+      "gemImg": "img/gem_2.jpg",
+      "gemColor": "#A63A50",
+      "flower": "붉은 장미",
+      "flowerDesc": "용기, 열정, 존경",
+      "flowerImg": "img/flower_2.jpg",
+      "flowerColor": "#C75B64"
+    },
+    {
+      "label": "3. 네 컷 사진",
+      "gem": "가넷",
+      "gemDesc": "진실, 변치 않는 우정, 약속과 신뢰",
+      "gemImg": "img/gem_3.jpg",
+      "gemColor": "#7E2E3E",
+      "flower": "제라늄",
+      "flowerDesc": "진정한 우정, 신뢰",
+      "flowerImg": "img/flower_3.jpg",
+      "flowerColor": "#C87E8A"
+    },
+    {
+      "label": "4. 진흙소녀",
+      "gem": "토파즈 · 흑요석",
+      "gemDesc": "인내, 희망, 끝까지 버티는 실현의 돌",
+      "gemImg": "img/gem_4.jpg",
+      "gemColor": "#B38443",
+      "flower": "샤스타데이지",
+      "flowerDesc": "인내, 순진, 평화, 희망",
+      "flowerImg": "img/flower_4.jpg",
+      "flowerColor": "#8C9A7D"
+    },
+    {
+      "label": "5. 상자 소녀",
+      "gem": "오팔",
+      "gemDesc": "상상력, 창의성, 희망",
+      "gemImg": "img/gem_5.jpg",
+      "gemColor": "#5E8E9E",
+      "flower": "루피너스",
+      "flowerDesc": "상상력, 공상, 행복",
+      "flowerImg": "img/flower_5.jpg",
+      "flowerColor": "#7D6BA3"
+    },
+    {
+      "label": "6. 그림 소녀",
+      "gem": "에메랄드",
+      "gemDesc": "희망, 성장, 지혜, 새로운 시작",
+      "gemImg": "img/gem_6.jpg",
+      "gemColor": "#3D8B6E",
+      "flower": "아이리스",
+      "flowerDesc": "좋은 소식, 희망, 지혜",
+      "flowerImg": "img/flower_6.jpg",
+      "flowerColor": "#6B5799"
+    }
+  ],
+  "q6_mascot": [
+    {
+      "label": "1. 네모 (팩 맨)",
+      "mascotImg": "img/2_q&a_6_1.png",
+      "mascotName": "팩 맨",
+      "diagImg": "img/cog_load_02.jpg",
+      "solImg": "img/cog_load_06.jpg",
+      "answer": "해야 할 일이 한 덩어리로 너무 크게 느껴지면, 당신은 시작점조차 잡지 못하고 멈춰 서기 쉽습니다. 한 번에 끝내려 하지 마십시오. 앞 단계의 결과가 다음 단계로 쌓이도록 계단식으로 중간 완성본을 만들어 가면 부담이 줄어듭니다. (팩 맨 도와 줘)"
+    },
+    {
+      "label": "2. 세모 (허리케인)",
+      "mascotImg": "img/2_q&a_6_2.png",
+      "mascotName": "허리케인",
+      "diagImg": "img/cog_load_09.jpg",
+      "solImg": "img/cog_load_10.jpg",
+      "answer": "여러 목표에 힘을 한꺼번에 나눠 보내면, 당신은 어느 것도 끝까지 밀지 못하고 지치기 쉽습니다. 핵심 세 가지만 남기고 나머지는 미뤄 두십시오. 남긴 셋도 한꺼번에 붙잡지 말고 차례를 정해 하나씩 끝내면, 이 일 저 일 오가는 부담이 줄어듭니다. (허리케인 도와 줘)"
+    },
+    {
+      "label": "3. 동그라미 (태양)",
+      "mascotImg": "img/2_q&a_6_3.png",
+      "mascotName": "태양",
+      "diagImg": "img/cog_load_04.jpg",
+      "solImg": "img/cog_load_08.jpg",
+      "answer": "사방에서 요구와 자극이 한꺼번에 밀려들면, 당신은 무엇이 중요한지 가려내지 못한 채 머릿속이 가득 차기 쉽습니다. 들어오는 것을 모두 한꺼번에 받으려 하지 마십시오. 지금 다룰 핵심 세 가지만 남기고 나머지는 잠시 미뤄 두어야 힘을 아낄 수 있습니다. (태양 도와 줘)"
+    },
+    {
+      "label": "4. 물결선 (스네이크)",
+      "mascotImg": "img/2_q&a_6_4.png",
+      "mascotName": "스네이크",
+      "diagImg": "img/cog_load_03.jpg",
+      "solImg": "img/cog_load_07.jpg",
+      "answer": "갈래가 너무 많아지면, 당신은 고르는 데 지쳐 어느 쪽으로도 정하지 못한 채 제자리에 머물기 쉽습니다. 여러 길 가운데 지금 갈 길 하나만 뚜렷하게 정하십시오. 나머지는 버리지 말고 뒤로 미뤄 두면, 고른 길을 끝까지 밀고 갈 힘이 생깁니다. (스네이크 도와 줘)"
+    },
+    {
+      "label": "5. 직사각형 (자벌레)",
+      "mascotImg": "img/2_q&a_6_5.png",
+      "mascotName": "자벌레",
+      "diagImg": "img/cog_load_01.jpg",
+      "solImg": "img/cog_load_05.jpg",
+      "answer": "끝이 보이지 않는 긴 일 앞에서, 당신은 나아가는 느낌을 얻지 못해 시작이 늦어지고 피로만 쌓이기 쉽습니다. 긴 일정을 짧은 마감 여러 개로 나누십시오. 중간 점검 지점을 하나씩 넘을 때마다 해냈다는 느낌과 속도가 함께 붙습니다. (자벌레 도와 줘)"
+    }
+  ],
+  "q7_hero_icon": [
+    {
+      "label": "1. 오늘의 성과와 내일 예정",
+      "iconA": "img/2_q_7_1_a.png",
+      "iconS": "img/2_q_7_1_s.png",
+      "theme": "(오늘과 내일)"
+    },
+    {
+      "label": "2. 오늘 만난 사람들",
+      "iconA": "img/2_q_7_2_a.png",
+      "iconS": "img/2_q_7_2_s.png",
+      "theme": "(사람과 사람)"
+    },
+    {
+      "label": "3. 오늘을 한 줄 메모로",
+      "iconA": "img/2_q_7_3_a.png",
+      "iconS": "img/2_q_7_3_s.png",
+      "theme": "(오늘의 일기)"
+    }
+  ],
+  "q4_humor_code": [
+    {
+      "label": "박카스",
+      "img": "img/funny_01_cat_cup.jpg",
+      "caption": "컵 밀치는 검은 고양이",
+      "humorCode": "관계를 잇는 유머",
+      "sentence": "당신의 가치가 돋보이는 순간은 인간관계를 부드럽게 이어 주는 농담을 할 때입니다."
+    },
+    {
+      "label": "당신멋져",
+      "img": "img/funny_06_laughing_frog.jpg",
+      "caption": "웃는 개구리",
+      "humorCode": "자기를 낮추는 유머",
+      "sentence": "자신을 낮춰 남을 돋보이게 하는 당신은 모든 이에게 쉽게 기억되고 오래 사랑 받는 삶을 살아갑니다."
+    },
+    {
+      "label": "너나잘해",
+      "img": "img/funny_04_tube_penguin.jpg",
+      "caption": "튜브 펭귄",
+      "humorCode": "공격하는 유머(가벼운 놀림)",
+      "sentence": "당신의 가치가 돋보이는 순간은 짓궂은 농담으로 놀림받은 사람까지 함께 웃게 만들 때입니다."
+    },
+    {
+      "label": "흥청망청",
+      "img": "img/funny_02_tired_cat.jpg",
+      "caption": "녹초 고양이",
+      "humorCode": "자기를 북돋는 유머",
+      "sentence": "당신의 가치가 돋보이는 순간은 무너진 자리에서도 먼저 웃고 다시 일어설 때입니다."
+    },
+    {
+      "label": "지화자",
+      "img": "img/funny_05_tube_bulldog.jpg",
+      "caption": "튜브 불독",
+      "humorCode": "관계를 잇는 유머",
+      "sentence": "당신의 가치가 돋보이는 순간은 모두를 한자리에서 함께 웃게 만들 때입니다."
+    },
+    {
+      "label": "시미나창",
+      "img": "img/funny_03_coffee_owl.jpg",
+      "caption": "밤샘 커피 올빼미",
+      "humorCode": "자기를 깎는 유머",
+      "sentence": "당신의 가치가 돋보이는 순간은 스스로를 작게 말해도 결과로 크게 보여 줄 때입니다."
+    }
+  ]
+}

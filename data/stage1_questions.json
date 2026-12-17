@@ -1,0 +1,271 @@
+{
+  "_source": "톤앤결_시연/index.html (Q, PEOPLE)",
+  "questions": [
+    {
+      "id": 1,
+      "title": "Q1. 당신이 꿈꾸는 나의 작업 공간은 어떤 모습인가요?",
+      "kind": "photo",
+      "cols": 3,
+      "max": 900,
+      "w": 760,
+      "h": 506,
+      "pre": "q1",
+      "opts": [
+        {
+          "ko": "틀에 매이지 않는 나만의 아지트",
+          "en": "unconventional + dreamy",
+          "s": "아지트"
+        },
+        {
+          "ko": "군더더기 없는 화이트 공간",
+          "en": "simple + minimal",
+          "s": "화이트 공간"
+        },
+        {
+          "ko": "오래 봐도 기품 있는 클래식 무드",
+          "en": "classic + sophisticated",
+          "s": "클래식 무드"
+        },
+        {
+          "ko": "내 취향이 묻어나는 편안한 공간",
+          "en": "comfortable with character",
+          "s": "편안한 공간"
+        },
+        {
+          "ko": "햇살 드는 일잘러의 오피스",
+          "en": "bright + professional",
+          "s": "일잘러의 오피스"
+        },
+        {
+          "ko": "느긋하게 넓혀 가는 여유로운 라운지",
+          "en": "laidback with space to expand",
+          "s": "여유로운 라운지"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Q2. 당신은 당신을 따르는 팔로워에게 어떤 느낌을 주고 싶나요?",
+      "kind": "photo",
+      "cols": 3,
+      "max": 740,
+      "w": 760,
+      "h": 620,
+      "pre": "q2",
+      "card": true,
+      "opts": [
+        {
+          "ko": "꿈결 같은 설렘과 새로운 깨달음",
+          "en": "dreamy + enlightened",
+          "s": "설렘과 깨달음"
+        },
+        {
+          "ko": "당당한 자신감과 강한 성취동기",
+          "en": "bold + motivated",
+          "s": "자신감과 성취동기"
+        },
+        {
+          "ko": "삶의 의미와 따뜻한 위로",
+          "en": "purposeful + comforted",
+          "s": "의미와 위로"
+        },
+        {
+          "ko": "단단한 중심과 차오르는 힘",
+          "en": "grounded + empowered",
+          "s": "중심과 힘"
+        },
+        {
+          "ko": "차분한 판단과 균형 감각",
+          "en": "calm + balanced",
+          "s": "판단과 균형"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Q3. 당신의 분위기와 가장 잘 어울리는 표현은 무엇인가요?",
+      "kind": "photo",
+      "cols": 3,
+      "max": 640,
+      "w": 640,
+      "h": 640,
+      "pre": "q3",
+      "opts": [
+        {
+          "ko": "꿈꾸듯 자유분방한",
+          "s": "꿈꾸듯 자유분방한"
+        },
+        {
+          "ko": "거침없는 존재감",
+          "s": "거침없는 존재감"
+        },
+        {
+          "ko": "낯선 길로 훌쩍 떠나는",
+          "s": "훌쩍 떠나는"
+        },
+        {
+          "ko": "덜어 낼수록 또렷한 심플함",
+          "s": "또렷한 심플함"
+        },
+        {
+          "ko": "자유로운 영혼의 보헤미안",
+          "s": "자유로운 보헤미안"
+        },
+        {
+          "ko": "우아하고 세련된",
+          "s": "우아하고 세련된"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Q4. 당신의 팔로워는 어쩌면 아래 인물들 중 누군가를 또 팔로우 할 것 같나요?",
+      "note": "(두 명 선택)",
+      "kind": "people"
+    },
+    {
+      "id": 5,
+      "title": "Q5. 당신의 퍼스널 브랜드에는 어떤 영감이 담겼으면 하나요?",
+      "kind": "photo",
+      "cols": 5,
+      "max": 1080,
+      "w": 640,
+      "h": 640,
+      "pre": "q5",
+      "opts": [
+        {
+          "ko": "어디든 떠나고 싶게 하는",
+          "en": "something that sparks adventure",
+          "s": "떠나고 싶게 하는"
+        },
+        {
+          "ko": "군더더기 없이 세련된",
+          "en": "something simple and sophisticated",
+          "s": "군더더기 없이 세련된"
+        },
+        {
+          "ko": "포근하고 고급스러운",
+          "en": "something cozy and luxurious",
+          "s": "포근하고 고급스러운"
+        },
+        {
+          "ko": "남다른 결이 느껴지는",
+          "en": "something unique and textured",
+          "s": "남다른 결"
+        },
+        {
+          "ko": "컬러풀하고 블링블링한",
+          "en": "something bright and funky",
+          "s": "컬러풀하고 블링블링한"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Q6. 일이 뜻대로 풀리지 않는 날, 당신은 어떻게 하나요?",
+      "kind": "rows",
+      "opts": [
+        {
+          "ko": "할 일을 다시 적고 하나씩 정리한다.",
+          "s": "다시 적고 정리",
+          "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4\" width=\"4\" height=\"4\" rx=\"1\"></rect><rect x=\"3.5\" y=\"10\" width=\"4\" height=\"4\" rx=\"1\"></rect><rect x=\"3.5\" y=\"16\" width=\"4\" height=\"4\" rx=\"1\"></rect><path d=\"M11 6h9.5M11 12h9.5M11 18h9.5\"></path><path class=\"chk c1\" d=\"M4.3 6.1l1 1 1.6-2\"></path><path class=\"chk c2\" d=\"M4.3 12.1l1 1 1.6-2\"></path><path class=\"chk c3\" d=\"M4.3 18.1l1 1 1.6-2\"></path></svg>"
+        },
+        {
+          "ko": "훌쩍 밖으로 나가 낯선 길을 걷는다.",
+          "s": "낯선 길을 걷기",
+          "icon": "<svg class=\"walk\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17.5v-2.2c0-1.6.7-2.6 1.6-4l1.2-2 2.4 1.1c.9 1.9 2.2 3 4.3 3.5l4.6 1.1c2.2.5 3.9 1.2 3.9 2.5H3z\"></path><path d=\"M2.5 20h19\"></path><path d=\"M9.2 11.6l1.3-1.2M11.3 13l1.3-1.2\"></path></svg>"
+        },
+        {
+          "ko": "몸을 움직이거나 푹 쉬며 나부터 돌본다.",
+          "s": "나부터 돌보기",
+          "icon": "<svg class=\"breathe\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"5.2\" r=\"2.2\"></circle><path d=\"M12 8.2v5.3\"></path><path d=\"M12 9.6c-2.2.6-3.6 2-4.6 4.4M12 9.6c2.2.6 3.6 2 4.6 4.4\"></path><path d=\"M4.5 18.6c2.6-2.6 12.4-2.6 15 0\"></path><path d=\"M6.2 19.8c3.6 1 8 1 11.6 0\"></path></svg>"
+        },
+        {
+          "ko": "오히려 더 세게 부딪쳐 끝을 본다.",
+          "s": "세게 부딪치기",
+          "icon": "<svg class=\"bolt\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13.5 2.5L5.5 13.2h5.3L9.6 21.5l8.9-11.3h-5.6z\"></path></svg>"
+        },
+        {
+          "ko": "좋아하는 음악과 이야기 속으로 들어간다.",
+          "s": "음악과 이야기",
+          "icon": "<svg class=\"sway\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 14.5V12a7.5 7.5 0 0 1 15 0v2.5\"></path><rect x=\"3\" y=\"13.8\" width=\"4\" height=\"6.2\" rx=\"1.6\"></rect><rect x=\"17\" y=\"13.8\" width=\"4\" height=\"6.2\" rx=\"1.6\"></rect></svg>"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Q7. 당신의 퍼스널 브랜드를 아침에 마시는 한 잔에 비유한다면, 무엇일까요?",
+      "kind": "photo",
+      "cols": 5,
+      "max": 1000,
+      "w": 560,
+      "h": 840,
+      "pre": "q7",
+      "opts": [
+        {
+          "pre": "시집 한 권을 곁에 두고 마시는 ",
+          "strong": "꽃차",
+          "s": "꽃차"
+        },
+        {
+          "pre": "고소한 곡물을 갈아 넣은 ",
+          "strong": "미숫가루",
+          "post": " 한 잔",
+          "s": "미숫가루"
+        },
+        {
+          "pre": "햇살 가득 야외에서 마시는 ",
+          "strong": "말차",
+          "s": "말차"
+        },
+        {
+          "pre": "정신을 맑게 깨우는 ",
+          "strong": "핸드드립 커피",
+          "s": "핸드드립 커피"
+        },
+        {
+          "pre": "기분까지 톡 쏘는 ",
+          "strong": "자몽에이드",
+          "s": "자몽에이드"
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "k": 3,
+      "name": "이효리",
+      "josa": "와",
+      "year": "1979",
+      "tag": "아난다 요가"
+    },
+    {
+      "k": 2,
+      "name": "패티 스미스",
+      "josa": "와",
+      "year": "1946",
+      "tag": "저스트 키즈"
+    },
+    {
+      "k": 4,
+      "name": "김연경",
+      "josa": "과",
+      "year": "1988",
+      "tag": "신인감독 김연경"
+    },
+    {
+      "k": 1,
+      "name": "곤도 마리에",
+      "josa": "와",
+      "year": "1984",
+      "tag": "설레지 않으면 버려라"
+    },
+    {
+      "k": 5,
+      "name": "테일러 스위프트",
+      "josa": "와",
+      "year": "1989",
+      "tag": "미스 아메리카나"
+    }
+  ]
+}
