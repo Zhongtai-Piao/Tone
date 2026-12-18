@@ -41,8 +41,12 @@ a{color:var(--accent)}
 .ghost:hover{border-color:var(--accent);color:var(--accent)}
 
 /* 첫 화면 */
-#v-intro .stage{align-items:center;justify-content:center;gap:28px;text-align:center}
+#v-intro .stage{align-items:center;justify-content:center;gap:24px;text-align:center}
 #v-intro img{width:min(640px,100%);height:auto}
+.intro-guide{max-width:520px;width:100%;margin:0 auto;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft);text-align:left}
+.intro-lead{margin:0 0 12px;font-family:var(--display);font-size:17.5px;line-height:1.55;color:var(--ink);text-wrap:balance;word-break:keep-all}
+.intro-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:var(--sub);word-break:keep-all}
+.intro-steps strong{color:var(--accent);font-weight:700}
 .ganote{margin:0;max-width:34em;font-size:13.5px;line-height:1.5;color:var(--sub)}
 
 /* 문항 화면 */
@@ -146,6 +150,9 @@ a{color:var(--accent)}
   .people{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:460px){
+  .intro-guide{padding:14px 16px}
+  .intro-lead{font-size:16px;margin-bottom:10px}
+  .intro-steps{font-size:14px;gap:5px}
   .person{padding:10px 4px 10px}
   .ptag{font-size:12.5px;padding:2px 6px}
   .next{padding:0 16px;font-size:16px}
@@ -163,6 +170,15 @@ a{color:var(--accent)}
 <section id="v-intro" class="view">
   <div class="stage">
     <img src="img/logo.png" width="1760" height="960" alt="톤앤결, 퍼스널 브랜드 만들기">
+    <div class="intro-guide">
+      <p class="intro-lead">나를 아는 것에서 시작해, 퍼스널 브랜드 구축과 현장 실행까지 도와 드립니다.</p>
+      <ul class="intro-steps">
+        <li><strong>1단계</strong> 나의 성향과 대표 결 찾기 (7문항)</li>
+        <li><strong>2단계</strong> 나만의 정체성(Personal iD) 정리하기 (13문항)</li>
+        <li><strong>3단계</strong> 정리된 나를 바탕으로 퍼스널 브랜드 세우기</li>
+        <li><strong>4단계</strong> 현장에 바로 쓰는 AI 활용·소식·파트너 매칭</li>
+      </ul>
+    </div>
     <button type="button" class="next" id="start">시작하기</button>
     <p class="ganote" id="ganote" hidden>이 페이지는 방문 통계를 내기 위해 구글 애널리틱스를 사용합니다. <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener">구글이 정보를 수집하고 처리하는 방식 보기</a></p>
   </div>
@@ -215,8 +231,8 @@ a{color:var(--accent)}
       </section>
       <section>
         <h2>다음 걸음</h2>
-        <p>결은 출발점입니다. 당신이 가장 잘하는 일과 이루고 싶은 것을 더하면 당신만의 브랜드가 됩니다.</p>
-        <p>2단계를 통해, 당신의 결에 꼭 맞는 이야기를 더 깊이 들려 드립니다.</p>
+        <p>1단계에서 찾은 성향과 대표 결은 출발점입니다. 이제 2단계(13문항)에서 나만의 정체성(Personal iD)을 정리합니다.</p>
+        <p>정리된 나의 이야기는 다음 3단계에서 퍼스널 브랜드를 세우는 바탕이 됩니다.</p>
         <div class="foot">
           <button type="button" class="next" id="note">2단계 시작하기</button>
           <button type="button" class="ghost" id="again">처음부터 다시 하기</button>
@@ -962,640 +978,640 @@ a{color:var(--accent)}
   }
 </style><div id="s2root"></div></template>
 <template id="tpl-sh"><style>
-    :host {
-      --bg: #F2EBDD;
-      --accent: #6B5799;
-      --accent-dark: #53417B;
-      --accent-soft: #F3EFF9;
-      --accent-border: #D9CFE8;
-      --text: #222222;
-      --muted: #666666;
-      --line: #E6E2EC;
-      --card-bg: #FFFFFF;
-      --radius: 16px;
+  :host {
+    --bg: #F2EBDD;
+    --accent: #6B5799;
+    --accent-dark: #53417B;
+    --accent-soft: #F3EFF9;
+    --accent-border: #D9CFE8;
+    --text: #222222;
+    --muted: #666666;
+    --line: #E6E2EC;
+    --card-bg: #FFFFFF;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  :host {
+    display: block;
+    font-size: 16px;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 메인 컨테이너 */
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* 최상단: 쉼터 네비게이터 */
+  .rest-nav {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rest-nav-title {
+    font-family: 'Gowun Batang', serif;
+    font-size: 19px;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .rest-nav-sub {
+    font-size: 13.5px;
+    opacity: 0.92;
+  }
+  .progress-pill {
+    background: rgba(255, 255, 255, 0.18);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  /* 섹션 카드 공통 */
+  .section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    margin-bottom: 24px;
+  }
+  .section-heading {
+    font-family: 'Gowun Batang', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 18px;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  /* 1단: 보석·꽃 + 나의 결 */
+  .identity-grid {
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .emblem-stage {
+    position: relative;
+    width: 360px;
+    height: 280px;
+    margin: 0 auto;
+  }
+
+  .circle-frame {
+    position: absolute;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 8px 20px rgba(107, 87, 153, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+    color: #FFFFFF;
+  }
+  .circle-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  .circle-fallback {
+    position: relative;
+    z-index: 2;
+    padding: 10px;
+    font-family: 'Gowun Batang', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .gem-circle {
+    width: 230px;
+    height: 230px;
+    top: 0;
+    left: 0;
+    z-index: 2;
+  }
+  .flower-circle {
+    width: 160px;
+    height: 160px;
+    bottom: 0;
+    right: 0;
+    z-index: 3;
+  }
+
+  /* 보석·꽃 글: 그림 밖, 각 원 아래에 배치 */
+  .emblem-captions {
+    width: 360px;
+    margin: 12px auto 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .emblem-cap .circle-tag {
+    font-size: 11.5px;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .emblem-cap .circle-name {
+    font-family: 'Gowun Batang', serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .emblem-cap .circle-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 4px;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .emblem-cap.flower-cap {
+    text-align: right;
+  }
+
+  .gyeol-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .main-gyeol {
+    background: #FFFFFF;
+    border: 1.5px solid var(--accent-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .main-gyeol-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .main-gyeol-name {
+    font-family: 'Gowun Batang', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .main-gyeol-pct {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .main-gyeol-desc {
+    font-size: 13px;
+    color: var(--text);
+    margin: 0;
+    word-break: keep-all;
+  }
+
+  .other-gyeol {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .other-gyeol-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .dist-row {
+    display: grid;
+    grid-template-columns: 52px 1fr 38px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  .dist-row:last-child { margin-bottom: 0; }
+  .dist-track {
+    height: 8px;
+    background: var(--accent-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .dist-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .dist-pct {
+    text-align: right;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  /* 2단: 히어로 아이콘과 나의 마스코트 (13절 확정 구조) */
+  .hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 56px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+  }
+  .hero-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+  }
+  .hero-label {
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .hero-icon {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    background: var(--accent-soft);
+    border-radius: 8px;
+  }
+  .hero-theme {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .power-flow {
+    display: grid;
+    grid-template-columns: 1fr 84px 1fr;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .cog-card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .cog-img-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    background: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .cog-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cog-fallback {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px;
+  }
+
+  .mascot-bridge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mascot-bridge img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    background: var(--accent-soft);
+    border-radius: 12px;
+  }
+
+  .answer-box {
+    background: #FFFFFF;
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .as-text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--text);
+    word-break: keep-all;
+  }
+
+  /* 3단: 웃긴 아이콘 + 랜덤 유머 + 당신의 유머코드 */
+  .humor-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .funny-icon-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1.5px solid var(--accent-border);
+    background: var(--accent-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+  }
+  .funny-icon-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .funny-fallback {
+    padding: 16px;
+    color: var(--accent);
+    font-size: 13px;
+  }
+  .funny-caption {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: center;
+    margin-top: 8px;
+  }
+  .funny-title {
+    display: block;
+    font-weight: 400;
+    margin-bottom: 2px;
+  }
+
+  .humor-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .humor-item {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    word-break: keep-all;
+    display: flex;
+    gap: 4px;
+  }
+  .humor-num {
+    color: var(--muted);
+    flex: none;
+  }
+  .humor-q {
+    color: var(--text);
+    margin-right: 6px;
+  }
+  .humor-a {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .humor-code-bar {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 14.5px;
+    color: var(--text);
+    word-break: keep-all;
+  }
+  .humor-code-tag {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  /* 유머 더보기 버튼 (최대 3회 확장) */
+  .more-humor-wrap {
+    text-align: center;
+    margin-top: 18px;
+  }
+  .btn-more-humor {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 14.5px;
+    color: var(--accent);
+    background: #FFFFFF;
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .btn-more-humor:hover:not(:disabled) {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .btn-more-humor:disabled {
+    border-color: var(--line);
+    color: var(--muted);
+    background: #F7F7F9;
+    cursor: default;
+  }
+
+  /* 저장하고 다음에 계속하기 (로그인 전에는 안내만 띄움) */
+  .save-later-wrap {
+    text-align: center;
+    margin-top: 24px;
+  }
+  .btn-save-later {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 14.5px;
+    color: var(--muted);
+    background: #FFFFFF;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor: pointer;
+  }
+  .btn-save-later:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* 하단 이동 바 (2단계 공통 규격) */
+  .qfoot {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-prev {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 15px;
+    color: var(--muted);
+    background: #FFFFFF;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+  }
+  .qfoot-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .qfoot-step {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .btn-next {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 15.5px;
+    color: #FFFFFF;
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 11px 22px;
+    cursor: pointer;
+  }
+  .btn-next:hover {
+    background: var(--accent-dark);
+  }
+
+  /* 안내 메시지 토스트 */
+  .toast-msg {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+    background: #222222;
+    color: #FFFFFF;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+    width: max-content;
+    max-width: min(92vw, 480px);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 반응형: 태블릿 이하 (768px) */
+  @media (max-width: 768px) {
+    .identity-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
-
-    * { box-sizing: border-box; }
-
-    :host {
-      display: block;
-      font-size: 16px;
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Gowun Dodum', sans-serif;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* 메인 컨테이너 */
-    .wrap {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    /* 최상단: 쉼터 네비게이터 */
-    .rest-nav {
-      background: var(--accent);
-      color: #FFFFFF;
-      border-radius: 14px;
-      padding: 18px 24px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+    .power-flow {
+      grid-template-columns: 1fr;
       gap: 10px;
     }
-    .rest-nav-title {
-      font-family: 'Gowun Batang', serif;
-      font-size: 19px;
-      font-weight: 700;
-      text-wrap: balance;
+    .mascot-bridge {
+      padding: 4px 0;
     }
-    .rest-nav-sub {
-      font-size: 13.5px;
-      opacity: 0.92;
+    .humor-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
-    .progress-pill {
-      background: rgba(255, 255, 255, 0.18);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      white-space: nowrap;
-    }
-
-    /* 섹션 카드 공통 */
-    .section-card {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 26px 24px;
-      margin-bottom: 24px;
-    }
-    .section-heading {
-      font-family: 'Gowun Batang', serif;
-      font-size: 20px;
-      font-weight: 700;
-      margin: 0 0 18px;
-      color: var(--text);
-      text-wrap: balance;
-    }
-
-    /* 1단: 보석·꽃 + 나의 결 */
-    .identity-grid {
-      display: grid;
-      grid-template-columns: 1fr 270px;
-      gap: 24px;
-      align-items: center;
-    }
-
-    .emblem-stage {
-      position: relative;
-      width: 360px;
-      height: 280px;
+    .funny-icon-wrap {
+      max-width: 200px;
       margin: 0 auto;
     }
+  }
 
-    .circle-frame {
-      position: absolute;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 8px 20px rgba(107, 87, 153, 0.14);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 0;
-      color: #FFFFFF;
+  /* 반응형: 모바일 (480px 이하 — 400px 기준 규격) */
+  @media (max-width: 480px) {
+    .wrap {
+      padding: 16px 14px 48px;
     }
-    .circle-frame img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
+    .rest-nav {
+      padding: 15px 16px;
     }
-    .circle-fallback {
-      position: relative;
-      z-index: 2;
-      padding: 10px;
-      font-family: 'Gowun Batang', serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: #FFFFFF;
+    .rest-nav-title {
+      font-size: 17px;
     }
-
+    .section-card {
+      padding: 18px 16px;
+      margin-bottom: 18px;
+    }
+    .section-heading {
+      font-size: 18px;
+    }
+    .emblem-stage {
+      width: 300px;
+      height: 236px;
+    }
     .gem-circle {
-      width: 230px;
-      height: 230px;
-      top: 0;
-      left: 0;
-      z-index: 2;
+      width: 192px;
+      height: 192px;
     }
     .flower-circle {
-      width: 160px;
-      height: 160px;
-      bottom: 0;
-      right: 0;
-      z-index: 3;
+      width: 134px;
+      height: 134px;
     }
-
-    /* 보석·꽃 글: 그림 밖, 각 원 아래에 배치 */
     .emblem-captions {
-      width: 360px;
-      margin: 12px auto 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      width: 300px;
     }
-    .emblem-cap .circle-tag {
-      font-size: 11.5px;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
-    .emblem-cap .circle-name {
-      font-family: 'Gowun Batang', serif;
-      font-size: 16.5px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: var(--text);
-    }
-    .emblem-cap .circle-desc {
-      font-size: 12px;
-      line-height: 1.4;
-      margin-top: 4px;
-      color: var(--muted);
-      word-break: keep-all;
-    }
-    .emblem-cap.flower-cap {
-      text-align: right;
-    }
-
-    .gyeol-box {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .main-gyeol {
-      background: #FFFFFF;
-      border: 1.5px solid var(--accent-border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .main-gyeol-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .main-gyeol-name {
-      font-family: 'Gowun Batang', serif;
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .main-gyeol-pct {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .main-gyeol-desc {
-      font-size: 13px;
-      color: var(--text);
-      margin: 0;
-      word-break: keep-all;
-    }
-
-    .other-gyeol {
-      background: #FFFFFF;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .other-gyeol-title {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .dist-row {
-      display: grid;
-      grid-template-columns: 52px 1fr 38px;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-    }
-    .dist-row:last-child { margin-bottom: 0; }
-    .dist-track {
-      height: 8px;
-      background: var(--accent-soft);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .dist-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-    }
-    .dist-pct {
-      text-align: right;
-      color: var(--muted);
-      font-size: 12.5px;
-    }
-
-    /* 2단: 히어로 아이콘과 나의 마스코트 (13절 확정 구조) */
     .hero-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px 56px;
-      background: #FFFFFF;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 18px;
-      margin-bottom: 18px;
+      gap: 10px 24px;
     }
-    .hero-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14.5px;
-    }
-    .hero-label {
-      color: var(--accent);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .hero-icon {
-      width: 44px;
-      height: 44px;
-      object-fit: contain;
-      background: var(--accent-soft);
-      border-radius: 8px;
-    }
-    .hero-theme {
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .power-flow {
-      display: grid;
-      grid-template-columns: 1fr 84px 1fr;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-    .cog-card {
-      background: #FFFFFF;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-    }
-    .cog-img-wrap {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 8px;
-      background: #FFFFFF;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-    .cog-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .cog-fallback {
-      font-size: 12px;
-      color: var(--muted);
-      padding: 12px;
-    }
-
-    .mascot-bridge {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .mascot-bridge img {
-      width: 76px;
-      height: 76px;
-      object-fit: contain;
-      background: var(--accent-soft);
-      border-radius: 12px;
-    }
-
-    .answer-box {
-      background: #FFFFFF;
-      border: 1px solid var(--accent-border);
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
-    .as-text {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.75;
-      color: var(--text);
-      word-break: keep-all;
-    }
-
-    /* 3단: 웃긴 아이콘 + 랜덤 유머 + 당신의 유머코드 */
-    .humor-grid {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 22px;
-      align-items: start;
-    }
-    .funny-icon-box {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1.5px solid var(--accent-border);
-      background: var(--accent-soft);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      position: relative;
-    }
-    .funny-icon-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .funny-fallback {
-      padding: 16px;
-      color: var(--accent);
-      font-size: 13px;
-    }
-    .funny-caption {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-      text-align: center;
-      margin-top: 8px;
-    }
-    .funny-title {
-      display: block;
-      font-weight: 400;
-      margin-bottom: 2px;
-    }
-
     .humor-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 14px;
-      margin-bottom: 14px;
+      grid-template-columns: 1fr;
     }
-    .humor-item {
-      background: #FFFFFF;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 13.5px;
-      line-height: 1.55;
-      word-break: keep-all;
-      display: flex;
-      gap: 4px;
-    }
-    .humor-num {
-      color: var(--muted);
-      flex: none;
-    }
-    .humor-q {
-      color: var(--text);
-      margin-right: 6px;
-    }
-    .humor-a {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .humor-code-bar {
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 13px 16px;
-      font-size: 14.5px;
-      color: var(--text);
-      word-break: keep-all;
-    }
-    .humor-code-tag {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    /* 유머 더보기 버튼 (최대 3회 확장) */
-    .more-humor-wrap {
-      text-align: center;
-      margin-top: 18px;
-    }
-    .btn-more-humor {
-      font-family: 'Gowun Dodum', sans-serif;
-      font-size: 14.5px;
-      color: var(--accent);
-      background: #FFFFFF;
-      border: 1.5px solid var(--accent);
-      border-radius: 999px;
-      padding: 10px 22px;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .btn-more-humor:hover:not(:disabled) {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-    .btn-more-humor:disabled {
-      border-color: var(--line);
-      color: var(--muted);
-      background: #F7F7F9;
-      cursor: default;
-    }
-
-    /* 저장하고 다음에 계속하기 (로그인 전에는 안내만 띄움) */
-    .save-later-wrap {
-      text-align: center;
-      margin-top: 24px;
-    }
-    .btn-save-later {
-      font-family: 'Gowun Dodum', sans-serif;
-      font-size: 14.5px;
-      color: var(--muted);
-      background: #FFFFFF;
-      border: 1.5px solid var(--line);
-      border-radius: 999px;
-      padding: 10px 22px;
-      cursor: pointer;
-    }
-    .btn-save-later:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* 하단 이동 바 (2단계 공통 규격) */
     .qfoot {
-      margin-top: 28px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .btn-prev {
-      font-family: 'Gowun Dodum', sans-serif;
-      font-size: 15px;
-      color: var(--muted);
-      background: #FFFFFF;
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 20px;
-      cursor: pointer;
-    }
-    .qfoot-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
     }
     .qfoot-step {
-      font-size: 13.5px;
-      color: var(--muted);
+      display: none;
     }
-    .btn-next {
-      font-family: 'Gowun Dodum', sans-serif;
-      font-size: 15.5px;
-      color: #FFFFFF;
-      background: var(--accent);
-      border: 1.5px solid var(--accent);
-      border-radius: 10px;
-      padding: 11px 22px;
-      cursor: pointer;
+    .btn-prev, .btn-next {
+      font-size: 14.5px;
+      padding: 10px 16px;
     }
-    .btn-next:hover {
-      background: var(--accent-dark);
-    }
-
-    /* 안내 메시지 토스트 */
-    .toast-msg {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%) translateY(16px);
-      background: #222222;
-      color: #FFFFFF;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 100;
-      width: max-content;
-      max-width: min(92vw, 480px);
-      text-align: center;
-      line-height: 1.5;
-    }
-    .toast-msg.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* 반응형: 태블릿 이하 (768px) */
-    @media (max-width: 768px) {
-      .identity-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-      }
-      .power-flow {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-      .mascot-bridge {
-        padding: 4px 0;
-      }
-      .humor-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-      .funny-icon-wrap {
-        max-width: 200px;
-        margin: 0 auto;
-      }
-    }
-
-    /* 반응형: 모바일 (480px 이하 — 400px 기준 규격) */
-    @media (max-width: 480px) {
-      .wrap {
-        padding: 16px 14px 48px;
-      }
-      .rest-nav {
-        padding: 15px 16px;
-      }
-      .rest-nav-title {
-        font-size: 17px;
-      }
-      .section-card {
-        padding: 18px 16px;
-        margin-bottom: 18px;
-      }
-      .section-heading {
-        font-size: 18px;
-      }
-      .emblem-stage {
-        width: 300px;
-        height: 236px;
-      }
-      .gem-circle {
-        width: 192px;
-        height: 192px;
-      }
-      .flower-circle {
-        width: 134px;
-        height: 134px;
-      }
-      .emblem-captions {
-        width: 300px;
-      }
-      .hero-row {
-        gap: 10px 24px;
-      }
-      .humor-list {
-        grid-template-columns: 1fr;
-      }
-      .qfoot {
-        flex-wrap: wrap;
-      }
-      .qfoot-step {
-        display: none;
-      }
-      .btn-prev, .btn-next {
-        font-size: 14.5px;
-        padding: 10px 16px;
-      }
-    }
-  </style>
+  }
+</style>
 
   <main class="wrap">
     <!-- 최상단: 쉼터 네비게이터 -->
     <header class="rest-nav">
       <div>
         <div class="rest-nav-title">쉼터 · 여기까지 그려진 당신의 모습입니다</div>
-        <div class="rest-nav-sub">잠시 숨을 고르고, 지금까지의 답에서 읽힌 결을 가볍게 살펴봅니다.</div>
+        <div class="rest-nav-sub">잠시 숨을 고르고, 지금까지의 답에서 그려진 당신의 모습을 가볍게 살펴봅니다.</div>
       </div>
       <div class="progress-pill">13개 설문 중 7번째 완료</div>
     </header>
@@ -1700,7 +1716,7 @@ a{color:var(--accent)}
 
   <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
 
-  </template>
+</template>
 
 <script>
 var TONE={SAVE_NOTE:'로그인하면 여기까지의 답을 저장하고 다음에 이어서 할 수 있습니다. 지금은 시험판이라 로그인을 지원하지 않습니다.'};
@@ -1708,8 +1724,8 @@ var TONE={SAVE_NOTE:'로그인하면 여기까지의 답을 저장하고 다음�
 function startStage1(D){
 'use strict';
 var TYPES=D.scoring.types, MAP=D.scoring.map, MAIN=D.scoring.q4_main, EXTRA=D.scoring.q4_extra,
-    KYEOL=D.results.kyeol, CROSS_WORDS=D.results.cross_words, Q6FRONT=D.results.q6_front, SPACE=D.results.space,
-    PEOPLE=D.q1.people, Q=D.q1.questions;
+  KYEOL=D.results.kyeol, CROSS_WORDS=D.results.cross_words, Q6FRONT=D.results.q6_front, SPACE=D.results.space,
+  PEOPLE=D.q1.people, Q=D.q1.questions;
 
 /* 방문 통계(구글 애널리틱스)
    측정 번호(G-로 시작)를 아래 따옴표 안에 넣으면 켜집니다. 비워 두면 아무것도 보내지 않습니다.
@@ -1732,8 +1748,8 @@ function crossOf(p,q){
 function q4rep(sel){ return crossOf(sel.pair[0],sel.pair[1])||MAIN[sel.pref]; }
 function typesOf(q,ans){
   if(q===4) return [q4rep(ans[4])];
-  if(q===3&&ans[3]===3&&ans[5]===1) return ['B'];   // 낯선 길로 떠나는 + 떠나고 싶게 하는
-  if(q===3&&ans[3]===6&&ans[5]===2) return ['C'];   // 우아하고 세련된 + 군더더기 없이 세련된
+  if(q===3&&ans[3]===3&&ans[5]===1) return ['B']; // 낯선 길로 떠나는 + 떠나고 싶게 하는
+  if(q===3&&ans[3]===6&&ans[5]===2) return ['C']; // 우아하고 세련된 + 군더더기 없이 세련된
   return MAP[q][ans[q]];
 }
 function judge(ans){
@@ -1771,7 +1787,7 @@ function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.classNam
 function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
 
 var state={view:'intro',qi:0,ans:{},ask:false};
-var photoOk={};          // 넷째 문항 사진: img 폴더에 p1.jpg ~ p5.jpg 가 있으면 그 사진이 보임
+var photoOk={}; // 넷째 문항 사진: img 폴더에 p1.jpg ~ p5.jpg 가 있으면 그 사진이 보임
 
 /* ---------- 화면 바꾸기 ---------- */
 function paint(){
@@ -1819,7 +1835,7 @@ function buildRows(q){
   q.opts.forEach(function(o,i){
     var b=el('button','row'); b.type='button';
     b.setAttribute('aria-pressed',String(state.ans[q.id]===i+1));
-    b.innerHTML=o.icon;                       // 페이지에 적어 둔 그림만 넣음
+    b.innerHTML=o.icon; // 페이지에 적어 둔 그림만 넣음
     b.appendChild(el('span',null,o.ko));
     b.addEventListener('click',function(){ choose(q,i+1,g); });
     g.appendChild(b);
@@ -1866,7 +1882,7 @@ function pickPerson(k){
   if(state.ask && i>=0){ s.pref=k; }
   else if(i>=0){ s.pair.splice(i,1); s.pref=null; state.ask=false; }
   else if(s.pair.length<2){ s.pair.push(k); s.pref=null; }
-  else { s.pair=[k]; s.pref=null; state.ask=false; }   // 셋째 사람을 누르면 앞의 선택이 풀림
+  else { s.pair=[k]; s.pref=null; state.ask=false; } // 셋째 사람을 누르면 앞의 선택이 풀림
   state.ans[4]=s; refreshPeople();
 }
 function refreshPeople(){
@@ -1894,10 +1910,10 @@ function drawLink(){
   if(s.pair.length<2){ [ln,a,b].forEach(function(n){ n.setAttribute('visibility','hidden'); }); return; }
   var r=g.getBoundingClientRect(), box=s.pair.map(function(k){ return g.querySelector('.person[data-k="'+k+'"] .pphoto').getBoundingClientRect(); });
   var pts, cx, cy;
-  if(Math.abs(box[0].top-box[1].top)<20){      // 같은 줄: 사진 위로 휘어 잇는다
+  if(Math.abs(box[0].top-box[1].top)<20){ // 같은 줄: 사진 위로 휘어 잇는다
     pts=box.map(function(ph){ return [ph.left+ph.width/2-r.left, ph.top-r.top+2]; });
     cx=(pts[0][0]+pts[1][0])/2; cy=Math.min(pts[0][1],pts[1][1])-46;
-  } else {                                      // 다른 줄: 사진 왼쪽으로 휘어 잇는다
+  } else { // 다른 줄: 사진 왼쪽으로 휘어 잇는다
     pts=box.map(function(ph){ return [ph.left-r.left+2, ph.top+ph.height/2-r.top]; });
     cx=Math.min(pts[0][0],pts[1][0])-40; cy=(pts[0][1]+pts[1][1])/2;
   }
@@ -2075,17 +2091,17 @@ function entryHtml(){
   r.slice(0,2).forEach(function(x,i){
     var k=K[x.t];
     h+='<div class="gyeol-card '+CLS[x.t]+' rank'+(i+1)+'">'+(i===0?'<span class="badge-rep">'+esc(E.rep_badge)+'</span>':'')+
-       '<img class="gyeol-img" src="'+esc(k.img)+'" alt="'+esc(k.name)+'">'+
-       '<p class="gyeol-name">'+esc(k.name)+'</p><p class="gyeol-pct">'+x.pct+'%</p>'+
-       '<p class="gyeol-desc">'+esc(k.line)+'</p></div>';
+      '<img class="gyeol-img" src="'+esc(k.img)+'" alt="'+esc(k.name)+'">'+
+      '<p class="gyeol-name">'+esc(k.name)+'</p><p class="gyeol-pct">'+x.pct+'%</p>'+
+      '<p class="gyeol-desc">'+esc(k.line)+'</p></div>';
   });
   h+='<div class="gyeol-stack">';
   r.slice(2).forEach(function(x){
     h+='<div class="gyeol-card '+CLS[x.t]+'"><div class="gyeol-top-row"><p class="gyeol-name">'+esc(K[x.t].name)+'</p><p class="gyeol-pct">'+x.pct+'%</p></div></div>';
   });
   h+='</div></div><div class="entry-actions">'+
-     '<button type="button" class="btn-primary" data-go="q'+ORDER[0]+'">'+esc(st.resume?E.resume_button:E.buttons[0])+'</button>'+
-     '<button type="button" class="btn-ghost" data-act="restart1">'+esc(E.buttons[1])+'</button></div></div></section>';
+    '<button type="button" class="btn-primary" data-go="q'+ORDER[0]+'">'+esc(st.resume?E.resume_button:E.buttons[0])+'</button>'+
+    '<button type="button" class="btn-ghost" data-act="restart1">'+esc(E.buttons[1])+'</button></div></div></section>';
   return h;
 }
 function cardHtml(q){
@@ -2103,13 +2119,13 @@ function cardHtml(q){
 function footHtml(q){
   var n=q.no, k=AFTER.indexOf(n);
   return '<footer class="qfoot"><div class="qfoot-inner">'+
-     (k===0 ? '<button type="button" class="btn-prev" data-act="toShelter">이전</button>'
-            : '<button type="button" class="btn-prev" data-go="q'+AFTER[k-1]+'">이전</button>')+
-     '<button type="button" class="btn-next" data-next="'+n+'" disabled><span class="step">'+esc(q.step)+'</span><span aria-hidden="true">→</span><span>'+esc(q.next_label||'다음 설문으로')+'</span></button>'+
-     '</div></footer></section>';
+    (k===0 ? '<button type="button" class="btn-prev" data-act="toShelter">이전</button>'
+           : '<button type="button" class="btn-prev" data-go="q'+AFTER[k-1]+'">이전</button>')+
+    '<button type="button" class="btn-next" data-next="'+n+'" disabled><span class="step">'+esc(q.step)+'</span><span aria-hidden="true">→</span><span>'+esc(q.next_label||'다음 설문으로')+'</span></button>'+
+    '</div></footer></section>';
 }
 /* 12번: 식탁 그림에서 자리 고르기 */
-var SEAT_SVG="<svg viewBox=\"0 0 540 370\" class=\"seat-svg\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"벽과 통로 사이에 놓인 빈 모임 식탁과 선택 가능한 네 자리: 안쪽 구석, 가운데, 통로 쪽, 끝자리\">\n          <defs>\n            <!-- 벽면 그라데이션 (따뜻한 아이보리/베이지) -->\n            <linearGradient id=\"backWallGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#F5EFE6\" />\n              <stop offset=\"100%\" stop-color=\"#EAE1D5\" />\n            </linearGradient>\n            <linearGradient id=\"leftWallGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n              <stop offset=\"0%\" stop-color=\"#E6DDD0\" />\n              <stop offset=\"100%\" stop-color=\"#EFE7DC\" />\n            </linearGradient>\n            <!-- 바닥 그라데이션 (안쪽 따뜻한 우드톤 -> 바깥쪽 밝은 통로) -->\n            <linearGradient id=\"floorGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#F7F3EC\" />\n              <stop offset=\"68%\" stop-color=\"#FAF7F2\" />\n              <stop offset=\"100%\" stop-color=\"#FFFFFF\" />\n            </linearGradient>\n            <!-- 통로 영역 은은한 톤 차이 -->\n            <linearGradient id=\"aisleGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\" />\n              <stop offset=\"100%\" stop-color=\"#F2ECE3\" stop-opacity=\"0.65\" />\n            </linearGradient>\n            <!-- 원목 식탁 상판 -->\n            <linearGradient id=\"tableTopGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#E8D2B8\" />\n              <stop offset=\"100%\" stop-color=\"#D9BE9E\" />\n            </linearGradient>\n            <!-- 원목 식탁 두께 앞면 -->\n            <linearGradient id=\"tableEdgeGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0%\" stop-color=\"#C3A380\" />\n              <stop offset=\"100%\" stop-color=\"#AE8E6C\" />\n            </linearGradient>\n            <!-- 벽등 은은한 빛 -->\n            <radialGradient id=\"lampGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n              <stop offset=\"0%\" stop-color=\"#FFF5D6\" stop-opacity=\"0.85\" />\n              <stop offset=\"100%\" stop-color=\"#FFF5D6\" stop-opacity=\"0\" />\n            </radialGradient>\n            <!-- 라벨 그림자 -->\n            <filter id=\"tagShadow\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"145%\">\n              <feDropShadow dx=\"0\" dy=\"2\" stdDeviation=\"2\" flood-color=\"#2C2A29\" flood-opacity=\"0.1\" />\n            </filter>\n          </defs>\n\n          <!-- =======================================================\n               1. 공간 배경: 바닥 + 위쪽/왼쪽 벽(안쪽) + 아래쪽/오른쪽 통로\n               ======================================================= -->\n          <!-- 전체 바닥 -->\n          <rect x=\"0\" y=\"0\" width=\"540\" height=\"370\" fill=\"url(#floorGrad)\" />\n\n          <!-- 바닥 은은한 마루 결 -->\n          <g stroke=\"#EFE9E0\" stroke-width=\"1\" opacity=\"0.8\">\n            <line x1=\"0\" y1=\"150\" x2=\"540\" y2=\"150\" />\n            <line x1=\"0\" y1=\"196\" x2=\"540\" y2=\"196\" />\n            <line x1=\"0\" y1=\"242\" x2=\"540\" y2=\"242\" />\n            <line x1=\"0\" y1=\"288\" x2=\"540\" y2=\"288\" />\n          </g>\n\n          <!-- 아래쪽/오른쪽 통로 바닥 톤 구분 -->\n          <rect x=\"0\" y=\"298\" width=\"540\" height=\"72\" fill=\"url(#aisleGrad)\" />\n\n          <!-- 뒷벽 (상단) -->\n          <polygon points=\"62,0 540,0 540,104 62,104\" fill=\"url(#backWallGrad)\" />\n          <!-- 뒷벽 웨인스코팅 몰딩 -->\n          <g stroke=\"#DFD5C6\" stroke-width=\"1\" fill=\"none\">\n            <rect x=\"86\" y=\"16\" width=\"84\" height=\"66\" rx=\"2\" />\n            <rect x=\"190\" y=\"16\" width=\"96\" height=\"66\" rx=\"2\" />\n            <rect x=\"306\" y=\"16\" width=\"96\" height=\"66\" rx=\"2\" />\n            <rect x=\"422\" y=\"16\" width=\"92\" height=\"66\" rx=\"2\" />\n          </g>\n          <!-- 뒷벽 은은한 미니멀 액자 -->\n          <g transform=\"translate(216, 26)\" opacity=\"0.85\">\n            <rect x=\"0\" y=\"0\" width=\"44\" height=\"34\" rx=\"2\" fill=\"#FAF7F2\" stroke=\"#CFC4B4\" stroke-width=\"1.2\" />\n            <circle cx=\"15\" cy=\"14\" r=\"4.5\" fill=\"#DFD3C3\" />\n            <path d=\"M7 27 L17 17 L25 23 L32 15 L38 27 Z\" fill=\"#D5C8B7\" />\n          </g>\n          <!-- 뒷벽 은은한 벽등 -->\n          <g transform=\"translate(354, 40)\">\n            <circle cx=\"0\" cy=\"4\" r=\"24\" fill=\"url(#lampGlow)\" />\n            <rect x=\"-2\" y=\"2\" width=\"4\" height=\"10\" rx=\"1\" fill=\"#C4B5A2\" />\n            <path d=\"M-8 3 L8 3 L6 -7 L-6 -7 Z\" fill=\"#FFFDF9\" stroke=\"#D5C9B9\" stroke-width=\"1\" />\n          </g>\n          <!-- 뒷벽 걸레받이 -->\n          <rect x=\"62\" y=\"96\" width=\"478\" height=\"8\" fill=\"#DED4C6\" />\n          <line x1=\"62\" y1=\"104\" x2=\"540\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n\n          <!-- 왼쪽 벽 (안쪽 구석을 감싸는 사선 벽면) -->\n          <polygon points=\"0,0 62,0 62,104 0,204\" fill=\"url(#leftWallGrad)\" />\n          <!-- 왼쪽 벽 걸레받이 -->\n          <polygon points=\"0,194 62,96 62,104 0,204\" fill=\"#D6CBBB\" />\n          <line x1=\"62\" y1=\"0\" x2=\"62\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n          <line x1=\"0\" y1=\"204\" x2=\"62\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n\n          <!-- 공간 라벨: 벽 (작고 은은하게) -->\n          <g transform=\"translate(30, 44)\" opacity=\"0.88\">\n            <rect x=\"-15\" y=\"-10\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#FFFFFF\" fill-opacity=\"0.82\" stroke=\"#DCD3C6\" stroke-width=\"1\" />\n            <text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7D766D\">벽</text>\n          </g>\n\n          <!-- 공간 라벨 & 출입 동선: 통로 (아래쪽/오른쪽 열린 동선) -->\n          <g opacity=\"0.9\">\n            <line x1=\"42\" y1=\"336\" x2=\"432\" y2=\"336\" stroke=\"#D6CEC3\" stroke-width=\"1.3\" stroke-dasharray=\"5 5\" />\n            <!-- 열린 화살표 -->\n            <path d=\"M428 331 L436 336 L428 341\" fill=\"none\" stroke=\"#C5BCB0\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n            <rect x=\"446\" y=\"325\" width=\"58\" height=\"22\" rx=\"4\" fill=\"#FFFFFF\" fill-opacity=\"0.9\" stroke=\"#E2DBD0\" stroke-width=\"1\" />\n            <text x=\"475\" y=\"340\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7D766D\">통로 →</text>\n          </g>\n\n          <!-- 식탁 바닥 그림자 -->\n          <ellipse cx=\"268\" cy=\"252\" rx=\"168\" ry=\"26\" fill=\"#2C2A29\" opacity=\"0.06\" />\n\n          <!-- =======================================================\n               2. 뒷줄 의자 3개: [안쪽 구석], [가운데], 보조 빈 의자\n               ======================================================= -->\n\n          <!-- ★ 보기 1: 안쪽 구석 (위쪽 벽 + 왼쪽 벽 모서리) -->\n          <g class=\"seat-target\" data-seat=\"안쪽 구석\" data-i=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"안쪽 구석 자리 선택\" aria-pressed=\"false\" transform=\"translate(154, 126)\">\n            <ellipse class=\"select-ring\" cx=\"0\" cy=\"18\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-16\" y1=\"22\" x2=\"-16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"16\" y1=\"22\" x2=\"16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <!-- 등받이 -->\n              <rect class=\"chair-back\" x=\"-20\" y=\"-12\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <line x1=\"-10\" y1=\"8\" x2=\"-10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-21,14 21,14 24,28 -24,28\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(21, -12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(0, -32)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-35\" y=\"-12\" width=\"70\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">안쪽 구석</text>\n              </g>\n            </g>\n          </g>\n\n          <!-- ★ 보기 2: 가운데 (식탁 긴 변의 한복판) -->\n          <g class=\"seat-target\" data-seat=\"가운데\" data-i=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"가운데 자리 선택\" aria-pressed=\"false\" transform=\"translate(264, 126)\">\n            <ellipse class=\"select-ring\" cx=\"0\" cy=\"18\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-16\" y1=\"22\" x2=\"-16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"16\" y1=\"22\" x2=\"16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <!-- 등받이 -->\n              <rect class=\"chair-back\" x=\"-20\" y=\"-12\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <line x1=\"-10\" y1=\"8\" x2=\"-10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-21,14 21,14 24,28 -24,28\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(21, -12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(0, -32)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-28\" y=\"-12\" width=\"56\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">가운데</text>\n              </g>\n            </g>\n          </g>\n\n          <!-- 흐릿한 보조 빈 의자 (뒷줄 오른쪽) -->\n          <g transform=\"translate(370, 126)\" opacity=\"0.42\" aria-hidden=\"true\">\n            <rect x=\"-18\" y=\"-10\" width=\"36\" height=\"18\" rx=\"4\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n            <line x1=\"-9\" y1=\"8\" x2=\"-9\" y2=\"15\" stroke=\"#CFC5B8\" stroke-width=\"1.6\" />\n            <line x1=\"9\" y1=\"8\" x2=\"9\" y2=\"15\" stroke=\"#CFC5B8\" stroke-width=\"1.6\" />\n            <polygon points=\"-19,14 19,14 22,26 -22,26\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n          </g>\n\n          <!-- =======================================================\n               3. 중앙 3/4 입체 원목 직사각형 식탁\n               ======================================================= -->\n          <g>\n            <!-- 식탁 뒷다리 -->\n            <polygon points=\"150,234 157,234 155,274 149,274\" fill=\"#AE8E6C\" />\n            <polygon points=\"374,234 381,234 383,274 377,274\" fill=\"#AE8E6C\" />\n            <!-- 식탁 앞다리 -->\n            <polygon points=\"120,234 129,234 124,290 116,290\" fill=\"#BE9E7B\" stroke=\"#A68664\" stroke-width=\"1\" />\n            <polygon points=\"402,234 411,234 416,290 408,290\" fill=\"#BE9E7B\" stroke=\"#A68664\" stroke-width=\"1\" />\n\n            <!-- 식탁 앞면 두께 -->\n            <polygon points=\"104,224 426,224 424,239 106,239\" fill=\"url(#tableEdgeGrad)\" stroke=\"#A68664\" stroke-width=\"1.2\" />\n\n            <!-- 식탁 상판 (3/4 원근) -->\n            <polygon points=\"130,142 400,142 426,224 104,224\" fill=\"url(#tableTopGrad)\" stroke=\"#B79774\" stroke-width=\"1.4\" stroke-linejoin=\"round\" />\n\n            <!-- 은은한 원목 결 -->\n            <line x1=\"123\" y1=\"168\" x2=\"407\" y2=\"168\" stroke=\"#D1B390\" stroke-width=\"1\" opacity=\"0.65\" />\n            <line x1=\"115\" y1=\"196\" x2=\"416\" y2=\"196\" stroke=\"#D1B390\" stroke-width=\"1\" opacity=\"0.65\" />\n\n            <!-- 테이블 위 최소 정물 소품 (물병 & 유리컵 2개) -->\n            <g transform=\"translate(264, 182)\" opacity=\"0.9\">\n              <!-- 물병 그림자 & 본체 -->\n              <ellipse cx=\"-10\" cy=\"9\" rx=\"9\" ry=\"3.2\" fill=\"#2C2A29\" opacity=\"0.08\" />\n              <path d=\"M-15 8 L-16 -3 C-16 -6 -13 -8 -12 -12 L-8 -12 C-7 -8 -4 -6 -4 -3 L-5 8 Z\" fill=\"#FFFFFF\" fill-opacity=\"0.88\" stroke=\"#C5BBB0\" stroke-width=\"1.1\" />\n              <path d=\"M-15 2 Q-10 4 -5 2 L-5 7 Q-10 9 -15 7 Z\" fill=\"#E3EDF5\" opacity=\"0.7\" />\n              <!-- 컵 1 -->\n              <ellipse cx=\"8\" cy=\"10\" rx=\"5.5\" ry=\"2.2\" fill=\"#2C2A29\" opacity=\"0.07\" />\n              <rect x=\"4\" y=\"2\" width=\"8\" height=\"8\" rx=\"1.5\" fill=\"#FFFFFF\" fill-opacity=\"0.85\" stroke=\"#C5BBB0\" stroke-width=\"1\" />\n              <!-- 컵 2 -->\n              <ellipse cx=\"21\" cy=\"7\" rx=\"5\" ry=\"2\" fill=\"#2C2A29\" opacity=\"0.06\" />\n              <rect x=\"17.5\" y=\"0\" width=\"7.5\" height=\"7\" rx=\"1.5\" fill=\"#FFFFFF\" fill-opacity=\"0.85\" stroke=\"#C5BBB0\" stroke-width=\"1\" />\n            </g>\n          </g>\n\n          <!-- =======================================================\n               4. 오른쪽 짧은 변 머리자리: ★ 보기 4 [끝자리]\n               ======================================================= -->\n          <g class=\"seat-target\" data-seat=\"끝자리\" data-i=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"끝자리 선택\" aria-pressed=\"false\" transform=\"translate(458, 184)\">\n            <ellipse class=\"select-ring\" cx=\"2\" cy=\"24\" rx=\"34\" ry=\"16\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-15\" y1=\"22\" x2=\"-17\" y2=\"52\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"15\" y1=\"24\" x2=\"17\" y2=\"54\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"14\" y1=\"12\" x2=\"16\" y2=\"40\" stroke=\"#B6A897\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-20,10 15,8 21,25 -16,27\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 등받이 (오른쪽 바깥) -->\n              <path class=\"chair-back\" d=\"M12,-15 L26,-10 L24,20 L10,15 Z\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(26, -12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(2, -33)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-28\" y=\"-12\" width=\"56\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">끝자리</text>\n              </g>\n            </g>\n          </g>\n\n          <!-- =======================================================\n               5. 앞줄 의자 3개: 보조 빈 의자 2개 + ★ 보기 3 [통로 쪽]\n               ======================================================= -->\n\n          <!-- 흐릿한 보조 빈 의자 (앞줄 왼쪽) -->\n          <g transform=\"translate(154, 250)\" opacity=\"0.42\" aria-hidden=\"true\">\n            <line x1=\"-16\" y1=\"16\" x2=\"-18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <line x1=\"16\" y1=\"16\" x2=\"18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <polygon points=\"-21,0 21,0 24,16 -24,16\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n            <rect x=\"-20\" y=\"14\" width=\"40\" height=\"18\" rx=\"4\" fill=\"#FAF7F2\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n          </g>\n\n          <!-- 흐릿한 보조 빈 의자 (앞줄 중앙) -->\n          <g transform=\"translate(264, 250)\" opacity=\"0.42\" aria-hidden=\"true\">\n            <line x1=\"-16\" y1=\"16\" x2=\"-18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <line x1=\"16\" y1=\"16\" x2=\"18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n            <polygon points=\"-21,0 21,0 24,16 -24,16\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n            <rect x=\"-20\" y=\"14\" width=\"40\" height=\"18\" rx=\"4\" fill=\"#FAF7F2\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n          </g>\n\n          <!-- ★ 보기 3: 통로 쪽 (아래쪽/오른쪽 바깥 통로로 바로 열린 자리) -->\n          <g class=\"seat-target\" data-seat=\"통로 쪽\" data-i=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"통로 쪽 자리 선택\" aria-pressed=\"false\" transform=\"translate(376, 250)\">\n            <ellipse class=\"select-ring\" cx=\"0\" cy=\"24\" rx=\"36\" ry=\"15\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n            <g class=\"seat-lift\">\n              <!-- 의자 다리 -->\n              <line x1=\"-18\" y1=\"18\" x2=\"-20\" y2=\"48\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <line x1=\"18\" y1=\"18\" x2=\"20\" y2=\"48\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n              <!-- 좌판 -->\n              <polygon class=\"chair-seat\" points=\"-22,0 22,0 25,16 -25,16\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 등받이 (앞쪽 바깥) -->\n              <rect class=\"chair-back\" x=\"-22\" y=\"14\" width=\"44\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n              <!-- 선택 체크 배지 -->\n              <g class=\"check-badge\" transform=\"translate(23, 12)\">\n                <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n                <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </g>\n              <!-- 플로팅 라벨 배지 -->\n              <g transform=\"translate(0, 54)\" filter=\"url(#tagShadow)\">\n                <rect class=\"tag-bg\" x=\"-30\" y=\"-12\" width=\"60\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n                <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">통로 쪽</text>\n              </g>\n            </g>\n          </g>\n        </svg>";
+var SEAT_SVG="<svg viewBox=\"0 0 540 370\" class=\"seat-svg\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"벽과 통로 사이에 놓인 빈 모임 식탁과 선택 가능한 네 자리: 안쪽 구석, 가운데, 통로 쪽, 끝자리\">\n <defs>\n <!-- 벽면 그라데이션 (따뜻한 아이보리/베이지) -->\n <linearGradient id=\"backWallGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n <stop offset=\"0%\" stop-color=\"#F5EFE6\" />\n <stop offset=\"100%\" stop-color=\"#EAE1D5\" />\n </linearGradient>\n <linearGradient id=\"leftWallGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n <stop offset=\"0%\" stop-color=\"#E6DDD0\" />\n <stop offset=\"100%\" stop-color=\"#EFE7DC\" />\n </linearGradient>\n <!-- 바닥 그라데이션 (안쪽 따뜻한 우드톤 -> 바깥쪽 밝은 통로) -->\n <linearGradient id=\"floorGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n <stop offset=\"0%\" stop-color=\"#F7F3EC\" />\n <stop offset=\"68%\" stop-color=\"#FAF7F2\" />\n <stop offset=\"100%\" stop-color=\"#FFFFFF\" />\n </linearGradient>\n <!-- 통로 영역 은은한 톤 차이 -->\n <linearGradient id=\"aisleGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n <stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\" />\n <stop offset=\"100%\" stop-color=\"#F2ECE3\" stop-opacity=\"0.65\" />\n </linearGradient>\n <!-- 원목 식탁 상판 -->\n <linearGradient id=\"tableTopGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n <stop offset=\"0%\" stop-color=\"#E8D2B8\" />\n <stop offset=\"100%\" stop-color=\"#D9BE9E\" />\n </linearGradient>\n <!-- 원목 식탁 두께 앞면 -->\n <linearGradient id=\"tableEdgeGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n <stop offset=\"0%\" stop-color=\"#C3A380\" />\n <stop offset=\"100%\" stop-color=\"#AE8E6C\" />\n </linearGradient>\n <!-- 벽등 은은한 빛 -->\n <radialGradient id=\"lampGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n <stop offset=\"0%\" stop-color=\"#FFF5D6\" stop-opacity=\"0.85\" />\n <stop offset=\"100%\" stop-color=\"#FFF5D6\" stop-opacity=\"0\" />\n </radialGradient>\n <!-- 라벨 그림자 -->\n <filter id=\"tagShadow\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"145%\">\n <feDropShadow dx=\"0\" dy=\"2\" stdDeviation=\"2\" flood-color=\"#2C2A29\" flood-opacity=\"0.1\" />\n </filter>\n </defs>\n\n <!-- =======================================================\n 1. 공간 배경: 바닥 + 위쪽/왼쪽 벽(안쪽) + 아래쪽/오른쪽 통로\n ======================================================= -->\n <!-- 전체 바닥 -->\n <rect x=\"0\" y=\"0\" width=\"540\" height=\"370\" fill=\"url(#floorGrad)\" />\n\n <!-- 바닥 은은한 마루 결 -->\n <g stroke=\"#EFE9E0\" stroke-width=\"1\" opacity=\"0.8\">\n <line x1=\"0\" y1=\"150\" x2=\"540\" y2=\"150\" />\n <line x1=\"0\" y1=\"196\" x2=\"540\" y2=\"196\" />\n <line x1=\"0\" y1=\"242\" x2=\"540\" y2=\"242\" />\n <line x1=\"0\" y1=\"288\" x2=\"540\" y2=\"288\" />\n </g>\n\n <!-- 아래쪽/오른쪽 통로 바닥 톤 구분 -->\n <rect x=\"0\" y=\"298\" width=\"540\" height=\"72\" fill=\"url(#aisleGrad)\" />\n\n <!-- 뒷벽 (상단) -->\n <polygon points=\"62,0 540,0 540,104 62,104\" fill=\"url(#backWallGrad)\" />\n <!-- 뒷벽 웨인스코팅 몰딩 -->\n <g stroke=\"#DFD5C6\" stroke-width=\"1\" fill=\"none\">\n <rect x=\"86\" y=\"16\" width=\"84\" height=\"66\" rx=\"2\" />\n <rect x=\"190\" y=\"16\" width=\"96\" height=\"66\" rx=\"2\" />\n <rect x=\"306\" y=\"16\" width=\"96\" height=\"66\" rx=\"2\" />\n <rect x=\"422\" y=\"16\" width=\"92\" height=\"66\" rx=\"2\" />\n </g>\n <!-- 뒷벽 은은한 미니멀 액자 -->\n <g transform=\"translate(216, 26)\" opacity=\"0.85\">\n <rect x=\"0\" y=\"0\" width=\"44\" height=\"34\" rx=\"2\" fill=\"#FAF7F2\" stroke=\"#CFC4B4\" stroke-width=\"1.2\" />\n <circle cx=\"15\" cy=\"14\" r=\"4.5\" fill=\"#DFD3C3\" />\n <path d=\"M7 27 L17 17 L25 23 L32 15 L38 27 Z\" fill=\"#D5C8B7\" />\n </g>\n <!-- 뒷벽 은은한 벽등 -->\n <g transform=\"translate(354, 40)\">\n <circle cx=\"0\" cy=\"4\" r=\"24\" fill=\"url(#lampGlow)\" />\n <rect x=\"-2\" y=\"2\" width=\"4\" height=\"10\" rx=\"1\" fill=\"#C4B5A2\" />\n <path d=\"M-8 3 L8 3 L6 -7 L-6 -7 Z\" fill=\"#FFFDF9\" stroke=\"#D5C9B9\" stroke-width=\"1\" />\n </g>\n <!-- 뒷벽 걸레받이 -->\n <rect x=\"62\" y=\"96\" width=\"478\" height=\"8\" fill=\"#DED4C6\" />\n <line x1=\"62\" y1=\"104\" x2=\"540\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n\n <!-- 왼쪽 벽 (안쪽 구석을 감싸는 사선 벽면) -->\n <polygon points=\"0,0 62,0 62,104 0,204\" fill=\"url(#leftWallGrad)\" />\n <!-- 왼쪽 벽 걸레받이 -->\n <polygon points=\"0,194 62,96 62,104 0,204\" fill=\"#D6CBBB\" />\n <line x1=\"62\" y1=\"0\" x2=\"62\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n <line x1=\"0\" y1=\"204\" x2=\"62\" y2=\"104\" stroke=\"#CFC3B3\" stroke-width=\"1.2\" />\n\n <!-- 공간 라벨: 벽 (작고 은은하게) -->\n <g transform=\"translate(30, 44)\" opacity=\"0.88\">\n <rect x=\"-15\" y=\"-10\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#FFFFFF\" fill-opacity=\"0.82\" stroke=\"#DCD3C6\" stroke-width=\"1\" />\n <text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7D766D\">벽</text>\n </g>\n\n <!-- 공간 라벨 & 출입 동선: 통로 (아래쪽/오른쪽 열린 동선) -->\n <g opacity=\"0.9\">\n <line x1=\"42\" y1=\"336\" x2=\"432\" y2=\"336\" stroke=\"#D6CEC3\" stroke-width=\"1.3\" stroke-dasharray=\"5 5\" />\n <!-- 열린 화살표 -->\n <path d=\"M428 331 L436 336 L428 341\" fill=\"none\" stroke=\"#C5BCB0\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n <rect x=\"446\" y=\"325\" width=\"58\" height=\"22\" rx=\"4\" fill=\"#FFFFFF\" fill-opacity=\"0.9\" stroke=\"#E2DBD0\" stroke-width=\"1\" />\n <text x=\"475\" y=\"340\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7D766D\">통로 →</text>\n </g>\n\n <!-- 식탁 바닥 그림자 -->\n <ellipse cx=\"268\" cy=\"252\" rx=\"168\" ry=\"26\" fill=\"#2C2A29\" opacity=\"0.06\" />\n\n <!-- =======================================================\n 2. 뒷줄 의자 3개: [안쪽 구석], [가운데], 보조 빈 의자\n ======================================================= -->\n\n <!-- ★ 보기 1: 안쪽 구석 (위쪽 벽 + 왼쪽 벽 모서리) -->\n <g class=\"seat-target\" data-seat=\"안쪽 구석\" data-i=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"안쪽 구석 자리 선택\" aria-pressed=\"false\" transform=\"translate(154, 126)\">\n <ellipse class=\"select-ring\" cx=\"0\" cy=\"18\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n <g class=\"seat-lift\">\n <!-- 의자 다리 -->\n <line x1=\"-16\" y1=\"22\" x2=\"-16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <line x1=\"16\" y1=\"22\" x2=\"16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <!-- 등받이 -->\n <rect class=\"chair-back\" x=\"-20\" y=\"-12\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <line x1=\"-10\" y1=\"8\" x2=\"-10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n <line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n <!-- 좌판 -->\n <polygon class=\"chair-seat\" points=\"-21,14 21,14 24,28 -24,28\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <!-- 선택 체크 배지 -->\n <g class=\"check-badge\" transform=\"translate(21, -12)\">\n <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n </g>\n <!-- 플로팅 라벨 배지 -->\n <g transform=\"translate(0, -32)\" filter=\"url(#tagShadow)\">\n <rect class=\"tag-bg\" x=\"-35\" y=\"-12\" width=\"70\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">안쪽 구석</text>\n </g>\n </g>\n </g>\n\n <!-- ★ 보기 2: 가운데 (식탁 긴 변의 한복판) -->\n <g class=\"seat-target\" data-seat=\"가운데\" data-i=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"가운데 자리 선택\" aria-pressed=\"false\" transform=\"translate(264, 126)\">\n <ellipse class=\"select-ring\" cx=\"0\" cy=\"18\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n <g class=\"seat-lift\">\n <!-- 의자 다리 -->\n <line x1=\"-16\" y1=\"22\" x2=\"-16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <line x1=\"16\" y1=\"22\" x2=\"16\" y2=\"36\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <!-- 등받이 -->\n <rect class=\"chair-back\" x=\"-20\" y=\"-12\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <line x1=\"-10\" y1=\"8\" x2=\"-10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n <line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"15\" stroke=\"#B6A897\" stroke-width=\"2\" />\n <!-- 좌판 -->\n <polygon class=\"chair-seat\" points=\"-21,14 21,14 24,28 -24,28\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <!-- 선택 체크 배지 -->\n <g class=\"check-badge\" transform=\"translate(21, -12)\">\n <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n </g>\n <!-- 플로팅 라벨 배지 -->\n <g transform=\"translate(0, -32)\" filter=\"url(#tagShadow)\">\n <rect class=\"tag-bg\" x=\"-28\" y=\"-12\" width=\"56\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">가운데</text>\n </g>\n </g>\n </g>\n\n <!-- 흐릿한 보조 빈 의자 (뒷줄 오른쪽) -->\n <g transform=\"translate(370, 126)\" opacity=\"0.42\" aria-hidden=\"true\">\n <rect x=\"-18\" y=\"-10\" width=\"36\" height=\"18\" rx=\"4\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n <line x1=\"-9\" y1=\"8\" x2=\"-9\" y2=\"15\" stroke=\"#CFC5B8\" stroke-width=\"1.6\" />\n <line x1=\"9\" y1=\"8\" x2=\"9\" y2=\"15\" stroke=\"#CFC5B8\" stroke-width=\"1.6\" />\n <polygon points=\"-19,14 19,14 22,26 -22,26\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n </g>\n\n <!-- =======================================================\n 3. 중앙 3/4 입체 원목 직사각형 식탁\n ======================================================= -->\n <g>\n <!-- 식탁 뒷다리 -->\n <polygon points=\"150,234 157,234 155,274 149,274\" fill=\"#AE8E6C\" />\n <polygon points=\"374,234 381,234 383,274 377,274\" fill=\"#AE8E6C\" />\n <!-- 식탁 앞다리 -->\n <polygon points=\"120,234 129,234 124,290 116,290\" fill=\"#BE9E7B\" stroke=\"#A68664\" stroke-width=\"1\" />\n <polygon points=\"402,234 411,234 416,290 408,290\" fill=\"#BE9E7B\" stroke=\"#A68664\" stroke-width=\"1\" />\n\n <!-- 식탁 앞면 두께 -->\n <polygon points=\"104,224 426,224 424,239 106,239\" fill=\"url(#tableEdgeGrad)\" stroke=\"#A68664\" stroke-width=\"1.2\" />\n\n <!-- 식탁 상판 (3/4 원근) -->\n <polygon points=\"130,142 400,142 426,224 104,224\" fill=\"url(#tableTopGrad)\" stroke=\"#B79774\" stroke-width=\"1.4\" stroke-linejoin=\"round\" />\n\n <!-- 은은한 원목 결 -->\n <line x1=\"123\" y1=\"168\" x2=\"407\" y2=\"168\" stroke=\"#D1B390\" stroke-width=\"1\" opacity=\"0.65\" />\n <line x1=\"115\" y1=\"196\" x2=\"416\" y2=\"196\" stroke=\"#D1B390\" stroke-width=\"1\" opacity=\"0.65\" />\n\n <!-- 테이블 위 최소 정물 소품 (물병 & 유리컵 2개) -->\n <g transform=\"translate(264, 182)\" opacity=\"0.9\">\n <!-- 물병 그림자 & 본체 -->\n <ellipse cx=\"-10\" cy=\"9\" rx=\"9\" ry=\"3.2\" fill=\"#2C2A29\" opacity=\"0.08\" />\n <path d=\"M-15 8 L-16 -3 C-16 -6 -13 -8 -12 -12 L-8 -12 C-7 -8 -4 -6 -4 -3 L-5 8 Z\" fill=\"#FFFFFF\" fill-opacity=\"0.88\" stroke=\"#C5BBB0\" stroke-width=\"1.1\" />\n <path d=\"M-15 2 Q-10 4 -5 2 L-5 7 Q-10 9 -15 7 Z\" fill=\"#E3EDF5\" opacity=\"0.7\" />\n <!-- 컵 1 -->\n <ellipse cx=\"8\" cy=\"10\" rx=\"5.5\" ry=\"2.2\" fill=\"#2C2A29\" opacity=\"0.07\" />\n <rect x=\"4\" y=\"2\" width=\"8\" height=\"8\" rx=\"1.5\" fill=\"#FFFFFF\" fill-opacity=\"0.85\" stroke=\"#C5BBB0\" stroke-width=\"1\" />\n <!-- 컵 2 -->\n <ellipse cx=\"21\" cy=\"7\" rx=\"5\" ry=\"2\" fill=\"#2C2A29\" opacity=\"0.06\" />\n <rect x=\"17.5\" y=\"0\" width=\"7.5\" height=\"7\" rx=\"1.5\" fill=\"#FFFFFF\" fill-opacity=\"0.85\" stroke=\"#C5BBB0\" stroke-width=\"1\" />\n </g>\n </g>\n\n <!-- =======================================================\n 4. 오른쪽 짧은 변 머리자리: ★ 보기 4 [끝자리]\n ======================================================= -->\n <g class=\"seat-target\" data-seat=\"끝자리\" data-i=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"끝자리 선택\" aria-pressed=\"false\" transform=\"translate(458, 184)\">\n <ellipse class=\"select-ring\" cx=\"2\" cy=\"24\" rx=\"34\" ry=\"16\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n <g class=\"seat-lift\">\n <!-- 의자 다리 -->\n <line x1=\"-15\" y1=\"22\" x2=\"-17\" y2=\"52\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <line x1=\"15\" y1=\"24\" x2=\"17\" y2=\"54\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <line x1=\"14\" y1=\"12\" x2=\"16\" y2=\"40\" stroke=\"#B6A897\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n <!-- 좌판 -->\n <polygon class=\"chair-seat\" points=\"-20,10 15,8 21,25 -16,27\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <!-- 등받이 (오른쪽 바깥) -->\n <path class=\"chair-back\" d=\"M12,-15 L26,-10 L24,20 L10,15 Z\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <!-- 선택 체크 배지 -->\n <g class=\"check-badge\" transform=\"translate(26, -12)\">\n <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n </g>\n <!-- 플로팅 라벨 배지 -->\n <g transform=\"translate(2, -33)\" filter=\"url(#tagShadow)\">\n <rect class=\"tag-bg\" x=\"-28\" y=\"-12\" width=\"56\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">끝자리</text>\n </g>\n </g>\n </g>\n\n <!-- =======================================================\n 5. 앞줄 의자 3개: 보조 빈 의자 2개 + ★ 보기 3 [통로 쪽]\n ======================================================= -->\n\n <!-- 흐릿한 보조 빈 의자 (앞줄 왼쪽) -->\n <g transform=\"translate(154, 250)\" opacity=\"0.42\" aria-hidden=\"true\">\n <line x1=\"-16\" y1=\"16\" x2=\"-18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n <line x1=\"16\" y1=\"16\" x2=\"18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n <polygon points=\"-21,0 21,0 24,16 -24,16\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n <rect x=\"-20\" y=\"14\" width=\"40\" height=\"18\" rx=\"4\" fill=\"#FAF7F2\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n </g>\n\n <!-- 흐릿한 보조 빈 의자 (앞줄 중앙) -->\n <g transform=\"translate(264, 250)\" opacity=\"0.42\" aria-hidden=\"true\">\n <line x1=\"-16\" y1=\"16\" x2=\"-18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n <line x1=\"16\" y1=\"16\" x2=\"18\" y2=\"44\" stroke=\"#CFC5B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" />\n <polygon points=\"-21,0 21,0 24,16 -24,16\" fill=\"#F2EDE6\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n <rect x=\"-20\" y=\"14\" width=\"40\" height=\"18\" rx=\"4\" fill=\"#FAF7F2\" stroke=\"#CFC5B8\" stroke-width=\"1.2\" />\n </g>\n\n <!-- ★ 보기 3: 통로 쪽 (아래쪽/오른쪽 바깥 통로로 바로 열린 자리) -->\n <g class=\"seat-target\" data-seat=\"통로 쪽\" data-i=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"통로 쪽 자리 선택\" aria-pressed=\"false\" transform=\"translate(376, 250)\">\n <ellipse class=\"select-ring\" cx=\"0\" cy=\"24\" rx=\"36\" ry=\"15\" fill=\"none\" stroke=\"#6B5799\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n <g class=\"seat-lift\">\n <!-- 의자 다리 -->\n <line x1=\"-18\" y1=\"18\" x2=\"-20\" y2=\"48\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <line x1=\"18\" y1=\"18\" x2=\"20\" y2=\"48\" stroke=\"#B6A897\" stroke-width=\"2\" stroke-linecap=\"round\" />\n <!-- 좌판 -->\n <polygon class=\"chair-seat\" points=\"-22,0 22,0 25,16 -25,16\" fill=\"#FAF8F5\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <!-- 등받이 (앞쪽 바깥) -->\n <rect class=\"chair-back\" x=\"-22\" y=\"14\" width=\"44\" height=\"20\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#9B8EB8\" stroke-width=\"1.5\" />\n <!-- 선택 체크 배지 -->\n <g class=\"check-badge\" transform=\"translate(23, 12)\">\n <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"#6B5799\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" />\n <path d=\"M-3.2 0.2 L-0.8 2.6 L3.5 -2.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n </g>\n <!-- 플로팅 라벨 배지 -->\n <g transform=\"translate(0, 54)\" filter=\"url(#tagShadow)\">\n <rect class=\"tag-bg\" x=\"-30\" y=\"-12\" width=\"60\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#DDD6EA\" stroke-width=\"1.2\" />\n <text class=\"tag-text\" x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#2C2A29\">통로 쪽</text>\n </g>\n </g>\n </g>\n </svg>";
 function seatHtml(q){
   var h='<section id="view-q'+q.no+'" class="view" hidden><div class="stage"><div class="q-col-grid">';
   h+='<p class="scene-desc">'+esc(q.scene)+'</p><h1 class="q-main">'+esc(q.question)+'</h1>';
@@ -2140,10 +2156,10 @@ function qHtml(q){
   }
   h+='</div></div></div>';
   h+='<footer class="qfoot"><div class="qfoot-inner">'+
-     (n===ORDER[0] && !st.resume ? '<button type="button" class="btn-prev" data-act="back1">이전</button>'
-                          : '<button type="button" class="btn-prev" data-go="'+(n===ORDER[0]?'entry':'q'+ORDER[ORDER.indexOf(n)-1])+'">이전</button>')+
-     '<button type="button" class="btn-next" data-next="'+n+'" disabled><span class="step">'+esc(q.step)+'</span><span aria-hidden="true">→</span><span>다음 설문으로</span></button>'+
-     '</div></footer></section>';
+    (n===ORDER[0] && !st.resume ? '<button type="button" class="btn-prev" data-act="back1">이전</button>'
+      : '<button type="button" class="btn-prev" data-go="'+(n===ORDER[0]?'entry':'q'+ORDER[ORDER.indexOf(n)-1])+'">이전</button>')+
+    '<button type="button" class="btn-next" data-next="'+n+'" disabled><span class="step">'+esc(q.step)+'</span><span aria-hidden="true">→</span><span>다음 설문으로</span></button>'+
+    '</div></footer></section>';
   return h;
 }
 /* 안내 문구: 바깥 화면의 안내 칸(#toast)을 함께 쓴다. */
@@ -2324,7 +2340,7 @@ function imageBox(w,src,label){
 function renderHumors(){
   var slice=shuffled.slice(pos,pos+D.humor.show.page);
   $('humorList').innerHTML=slice.map(function(h,i){
-    return '<div class="humor-item"><span class="humor-num">'+(i+1)+'.</span><span class="humor-body"><span class="humor-q">'+esc(h.q)+'</span>\n          <span class="humor-a">'+esc(h.a)+'</span></span></div>';
+    return '<div class="humor-item"><span class="humor-num">'+(i+1)+'.</span><span class="humor-body"><span class="humor-q">'+esc(h.q)+'</span>\n <span class="humor-a">'+esc(h.a)+'</span></span></div>';
   }).join('');
   $('btnMoreHumor').textContent=D.humor.show.button;
 }
